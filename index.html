@@ -1,4 +1,57 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>body{margin:0}#start{overflow:auto;gap:12px}
+#themas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:370px}
+.laag #themas button{padding:6px 2px;font-size:.75rem;display:flex;flex-direction:column;align-items:center;gap:2px}
+#themas span{display:flex}#themas svg{width:36px;height:32px}
+.laag #themas button[aria-pressed=true]{background:var(--ink);color:#fff}
+#keuzes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lamp{animation:blink .25s steps(2,start) infinite}
+.wiel{animation:tol .4s linear infinite;transform-box:fill-box;transform-origin:center}
+.zwaai svg{animation:zwaai .45s ease-in-out infinite alternate;transform-origin:50% 90%}
+.stuiter svg{animation:stuiter .4s cubic-bezier(.3,0,.7,1) infinite alternate}
+.brul svg{animation:brul 1.2s ease-in-out infinite}
+.stamp svg{animation:stamp .55s ease-in-out infinite alternate;transform-origin:50% 95%}
+.vlieg svg{animation:vlieg 3.2s ease-in-out infinite}
+.draai svg{animation:draai 1.6s ease-in-out infinite}
+.wiebel svg{animation:wiebel .7s ease-in-out infinite}
+.rijd svg{animation:rijd 2.8s linear infinite}.rijd.snel svg{animation-duration:2s}
+.rol svg{animation:rol 2.4s ease-in-out infinite alternate}.rol.ver svg{animation-duration:1.6s}
+@keyframes blink{to{opacity:.15}}
+@keyframes tol{to{transform:rotate(360deg)}}
+@keyframes zwaai{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes stuiter{from{transform:translateY(10px) scale(1.12,.86)}to{transform:translateY(-55px)}}
+@keyframes brul{0%,100%{transform:scale(.85)}30%{transform:scale(1.35) rotate(-4deg)}40%,60%{transform:scale(1.3) rotate(4deg)}50%{transform:scale(1.35) rotate(-4deg)}}
+@keyframes stamp{from{transform:translateX(-45px) rotate(-9deg)}to{transform:translateX(45px) rotate(9deg)}}
+@keyframes vlieg{0%,100%{transform:translate(-25vw,10px)}25%{transform:translate(0,-50px) rotate(-8deg)}50%{transform:translate(25vw,10px)}75%{transform:translate(0,-25px) rotate(8deg)}}
+@keyframes draai{to{transform:rotate(360deg)}}
+@keyframes wiebel{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg) scale(1.1)}75%{transform:rotate(18deg) scale(1.1)}}
+@keyframes rijd{from{transform:translateX(calc(-50vw - 130px))}to{transform:translateX(calc(50vw + 130px))}}
+@keyframes rol{from{transform:translateX(calc(var(--h,100px) - 50vw)) rotate(-360deg)}to{transform:translateX(calc(50vw - var(--h,100px))) rotate(360deg)}}
+.ik{width:30px;height:30px;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.knoppen button{display:flex;align-items:center;justify-content:center;width:72px;height:56px}
+.p{display:flex;justify-content:center;gap:14px}.p svg{width:56px;height:49px}.p b{grid-column:auto}
+.p.aan{animation:beurt .7s ease-in-out infinite alternate}
+@keyframes beurt{to{transform:translateY(5px)}}
+#soort{display:flex;justify-content:center;gap:4px;height:30px}
+#themas span{gap:2px}#themas svg{width:44px;height:40px}.laag #themas button{padding:8px 2px}
+.laag #keuzes button{display:flex;justify-content:center;align-items:center;min-width:96px;height:60px;gap:2px}
+#keuzes .ik{width:26px;height:26px}
+.pop{position:fixed;inset:0;z-index:4;background:rgba(20,20,20,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.kaart{background:#fff;border-radius:32px;border:6px solid var(--geel);width:100%;max-width:300px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:plop .25s ease-out}
+@keyframes plop{from{transform:scale(.6)}}
+#winnaar{display:flex;gap:10px;align-items:center;justify-content:center;font-size:3rem;font-weight:800}
+#winnaar>svg{width:130px;height:114px}#winnaar.gelijk>svg{width:90px;height:80px}
+#stand,#uitslag{display:flex;align-items:center;justify-content:center;gap:8px;font-size:2rem;font-weight:800}
+#stand svg:not(.ik),#uitslag svg:not(.ik){width:48px;height:42px}
+.kaart button{border:2px solid var(--ink);border-radius:20px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;height:64px;width:72px;cursor:pointer}
+.kaart #verder{width:150px;background:var(--ink);color:#fff}
+.kaart #verder .ik{width:36px;height:36px}
+</style>
 <title>Klik, kaas en eieren</title>
 <meta name="claude:search" content="Boter, kaas en eieren voor twee spelers op één scherm. Tik om beurten een klikkende toets met een figuur uit een van negen thema's, na de keuze Best of 3, Best of 5 of oneindig. Fel design met gele kop, ronde vormen met scorebord.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -44,7 +97,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .heen svg{animation:heenweer 2.6s linear infinite}
 .heen .kwispel{animation:kwispel .15s ease-in-out infinite alternate;transform-origin:15px 30px}
 @keyframes steiger{0%{transform:translateX(calc(-50vw - 160px))}30%,36%{transform:translateX(0) rotate(0)}46%{transform:translateX(0) rotate(-42deg)}51%{transform:translateX(0) rotate(-34deg)}57%{transform:translateX(0) rotate(-45deg)}68%,72%{transform:translateX(0) rotate(0)}100%{transform:translateX(calc(50vw + 160px))}}
-@keyframes heenweer{0%{transform:translateX(calc(100px - 50vw)) scaleX(1)}48%{transform:translateX(calc(50vw - 100px)) scaleX(1)}50%{transform:translateX(calc(50vw - 100px)) scaleX(-1)}98%{transform:translateX(calc(100px - 50vw)) scaleX(-1)}100%{transform:translateX(calc(100px - 50vw)) scaleX(1)}}
+@keyframes heenweer{0%{transform:translateX(calc(var(--h,100px) - 50vw)) scaleX(1)}48%{transform:translateX(calc(50vw - var(--h,100px))) scaleX(1)}50%{transform:translateX(calc(50vw - var(--h,100px))) scaleX(-1)}98%{transform:translateX(calc(var(--h,100px) - 50vw)) scaleX(-1)}100%{transform:translateX(calc(var(--h,100px) - 50vw)) scaleX(1)}}
 @keyframes stap{from{transform:rotate(35deg)}to{transform:rotate(-35deg)}}
 @keyframes kwispel{from{transform:rotate(-28deg)}to{transform:rotate(32deg)}}
 #feest h2,#feest button,#dier{position:relative;z-index:1}
@@ -52,54 +105,30 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #confetti i{position:absolute;top:-20px;width:8px;height:14px;animation:val linear infinite}
 @keyframes val{to{transform:translateY(110vh) rotate(720deg) rotateX(540deg)}}
 @media (prefers-reduced-motion:reduce){.vak{transition:none}}
-#start{justify-content:safe center;overflow:auto;gap:12px}
-#themas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:370px}
-.laag #themas button{padding:6px 2px;font-size:.75rem;display:flex;flex-direction:column;align-items:center;gap:2px}
-#themas span{display:flex}#themas svg{width:36px;height:32px}
-.laag #themas button[aria-pressed=true]{background:var(--ink);color:#fff}
-#keuzes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.lamp{animation:blink .25s steps(2,start) infinite}
-.wiel{animation:tol .4s linear infinite;transform-box:fill-box;transform-origin:center}
-.zwaai svg{animation:zwaai .45s ease-in-out infinite alternate;transform-origin:50% 90%}
-.stuiter svg{animation:stuiter .4s cubic-bezier(.3,0,.7,1) infinite alternate}
-.brul svg{animation:brul 1.2s ease-in-out infinite}
-.stamp svg{animation:stamp .55s ease-in-out infinite alternate;transform-origin:50% 95%}
-.vlieg svg{animation:vlieg 3.2s ease-in-out infinite}
-.draai svg{animation:draai 1.6s ease-in-out infinite}
-.wiebel svg{animation:wiebel .7s ease-in-out infinite}
-.rijd svg{animation:rijd 2.8s linear infinite}.rijd.snel svg{animation-duration:2s}
-.rol svg{animation:rol 2.4s ease-in-out infinite alternate}.rol.ver svg{animation-duration:1.6s}
-@keyframes blink{to{opacity:.15}}
-@keyframes tol{to{transform:rotate(360deg)}}
-@keyframes zwaai{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
-@keyframes stuiter{from{transform:translateY(10px) scale(1.12,.86)}to{transform:translateY(-55px)}}
-@keyframes brul{0%,100%{transform:scale(.85)}30%{transform:scale(1.35) rotate(-4deg)}40%,60%{transform:scale(1.3) rotate(4deg)}50%{transform:scale(1.35) rotate(-4deg)}}
-@keyframes stamp{from{transform:translateX(-45px) rotate(-9deg)}to{transform:translateX(45px) rotate(9deg)}}
-@keyframes vlieg{0%,100%{transform:translate(-25vw,10px)}25%{transform:translate(0,-50px) rotate(-8deg)}50%{transform:translate(25vw,10px)}75%{transform:translate(0,-25px) rotate(8deg)}}
-@keyframes draai{to{transform:rotate(360deg)}}
-@keyframes wiebel{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg) scale(1.1)}75%{transform:rotate(18deg) scale(1.1)}}
-@keyframes rijd{from{transform:translateX(calc(-50vw - 130px))}to{transform:translateX(calc(50vw + 130px))}}
-@keyframes rol{from{transform:translateX(calc(100px - 50vw)) rotate(-360deg)}to{transform:translateX(calc(50vw - 100px)) rotate(360deg)}}
-.ik{width:30px;height:30px;flex:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.knoppen button{display:flex;align-items:center;justify-content:center;width:72px;height:56px}
-.p{display:flex;justify-content:center;gap:14px}.p svg{width:56px;height:49px}.p b{grid-column:auto}
-.p.aan{animation:beurt .7s ease-in-out infinite alternate}
-@keyframes beurt{to{transform:translateY(5px)}}
-#soort{display:flex;justify-content:center;gap:4px;height:30px}
-#themas span{gap:2px}#themas svg{width:44px;height:40px}.laag #themas button{padding:8px 2px}
-.laag #keuzes button{display:flex;justify-content:center;align-items:center;min-width:96px;height:60px;gap:2px}
-#keuzes .ik{width:26px;height:26px}
-.pop{position:fixed;inset:0;z-index:4;background:rgba(20,20,20,.55);display:flex;align-items:center;justify-content:center;padding:20px}
-.kaart{background:#fff;border-radius:32px;border:6px solid var(--geel);width:100%;max-width:300px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:plop .25s ease-out}
-@keyframes plop{from{transform:scale(.6)}}
-#winnaar{display:flex;gap:10px;align-items:center;justify-content:center;font-size:3rem;font-weight:800}
-#winnaar>svg{width:130px;height:114px}#winnaar.gelijk>svg{width:90px;height:80px}
-#stand,#uitslag{display:flex;align-items:center;justify-content:center;gap:8px;font-size:2rem;font-weight:800}
-#stand svg:not(.ik),#uitslag svg:not(.ik){width:48px;height:42px}
-.kaart button{border:2px solid var(--ink);border-radius:20px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;height:64px;width:72px;cursor:pointer}
-.kaart #verder{width:150px;background:var(--ink);color:#fff}
-.kaart #verder .ik{width:36px;height:36px}
+/* iPad */
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#start{justify-content:flex-start}#start>:first-child{margin-top:auto}#start>:last-child{margin-bottom:auto}
+@media (min-width:700px) and (min-height:700px){
+:root{--h:160px}
+main{max-width:640px}
+.kop{border-radius:0 0 48px 48px;padding:24px 32px 28px;gap:18px}h1{font-size:2.4rem}
+.p svg{width:88px;height:77px}.p b{font-size:4.5rem}
+.speel{padding:20px 32px;gap:16px}#status{font-size:1.6rem}#soort{height:40px}#soort .ik{width:40px;height:40px}
+#bord{gap:16px;max-width:min(100%,calc(100vh - 500px))}.vak{border-radius:28px}.vak.t0{border-radius:50%}.vak.t1{border-radius:48px}
+.knoppen button{width:110px;height:76px}.knoppen .ik{width:40px;height:40px}
+#themas{max-width:600px;gap:14px}#themas svg{width:76px;height:68px}.laag #themas button{padding:16px 4px;border-radius:24px}
+#keuzes{gap:14px}.laag #keuzes button{min-width:190px;height:84px}#keuzes .ik{width:32px;height:32px}
+.kaart{max-width:440px;padding:32px;gap:20px}#winnaar>svg{width:220px;height:192px}#winnaar.gelijk>svg{width:140px;height:124px}
+.kaart button{height:84px;width:100px}.kaart #verder{width:220px}
+#dier{height:320px}#dier svg{width:320px;height:280px;left:calc(50% - 160px)}
+#uitslag{font-size:3rem}#uitslag svg:not(.ik){width:80px;height:70px}#weer{width:130px;height:84px}#weer .ik{width:44px;height:44px}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+main{max-width:1180px;min-height:100vh;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:24px;padding:0 24px;box-sizing:border-box}
+.kop{border-radius:40px}
+.speel{padding:12px 0}
+#bord{max-width:min(100%,calc(100vh - 260px))}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;800&display=swap">
 <main>
@@ -290,5 +319,3 @@ $('wis').onclick=menu;$('weer').onclick=menu;
 $('geluid').onclick=e=>{aan=!aan;const b=e.currentTarget;b.innerHTML=aan?'<svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg>':'<svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';b.setAttribute('aria-label',aan?'Geluid uitzetten':'Geluid aanzetten')};
 nieuw();
 </script>
-
-</body></html>
