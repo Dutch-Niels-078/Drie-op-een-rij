@@ -55,7 +55,7 @@
 .kaart #verder .ik{width:36px;height:36px}
 </style>
 <title>Klik, kaas en eieren</title>
-<meta name="claude:search" content="Boter, kaas en eieren voor twee spelers op één scherm. Tik om beurten een klikkende toets met een figuur uit een van negen thema's, na de keuze Best of 3, Best of 5 of oneindig. Fel design met gele kop, ronde vormen met scorebord.">
+<meta name="claude:search" content="Boter, kaas en eieren voor twee spelers op één scherm. Tik om beurten een klikkende toets met alleen tegen de computer of met z’n tweeën, een figuur uit een van negen thema's, na de keuze Best of 3, Best of 5 of oneindig. Fel design met gele kop, ronde vormen met scorebord.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{--t:#d9480f;--m:#1864ab;--geel:#ffd43b;--ink:#141414;--vak:#eef0f3;--bg:#fff;color-scheme:light}
@@ -138,6 +138,12 @@ main{max-width:1180px;min-height:100vh;display:grid;grid-template-columns:minmax
 #klok span{display:block;width:120px;height:16px;border-radius:8px;background:var(--vak);overflow:hidden}
 #klok i{display:block;height:100%}
 @media (min-width:700px) and (min-height:700px){#klok{font-size:2.2rem}#klok span{width:260px;height:24px;border-radius:12px}.laag #snel{min-width:190px;height:84px;font-size:1.6rem}}
+#spelers{display:flex;gap:8px}
+.laag #spelers button{display:flex;align-items:center;justify-content:center;width:91px;height:52px}
+.laag #spelers button[aria-pressed=true]{background:var(--ink);color:#fff}
+.p{position:relative}.p .robot{position:absolute;right:8px;top:8px;width:26px;height:26px}.p.aan .robot{color:#fff}
+.p.t .robot,.p.m .robot{width:26px;height:26px}
+@media (min-width:700px) and (min-height:700px){.laag #spelers button{width:190px;height:76px}#spelers .ik{width:44px;height:44px}.p.m .robot{width:40px;height:40px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;800&display=swap">
 <main>
@@ -155,7 +161,7 @@ main{max-width:1180px;min-height:100vh;display:grid;grid-template-columns:minmax
 <div class="knoppen"><button id="nieuw" aria-label="Opnieuw"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3v5h5"/></svg></button><button id="wis" aria-label="Menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button><button id="geluid" aria-label="Geluid uitzetten"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button></div>
 </div>
 </main>
-<div id="start" class="laag"><div id="themas"></div><div id="keuzes"></div><button id="snel" aria-pressed="false" aria-label="Gevorderd: 3 seconden per zet"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M12 14V9M9 2h6M12 2v4M18 7l2-2"/></svg><span>Gevorderd 3s</span></button></div>
+<div id="start" class="laag"><div id="spelers"><button id="een" aria-pressed="false" aria-label="1 speler tegen de computer"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.500"/><path d="M6.5 20v-2a5.500 5.500 0 0 1 11 0v2"/></svg></button><button id="twee" aria-pressed="true" aria-label="2 spelers"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="7" r="3.500"/><path d="M1.0 20v-2a5.500 5.500 0 0 1 11 0v2"/><circle cx="17.5" cy="7" r="3.500"/><path d="M12.0 20v-2a5.500 5.500 0 0 1 11 0v2"/></svg></button></div><div id="themas"></div><div id="keuzes"></div><button id="snel" aria-pressed="false" aria-label="Gevorderd: 3 seconden per zet"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M12 14V9M9 2h6M12 2v4M18 7l2-2"/></svg><span>Gevorderd 3s</span></button></div>
 <div id="feest" class="laag" hidden><div id="confetti" aria-hidden="true"></div><h2 id="uitslag"></h2><div id="dier"></div><button id="weer" aria-label="Nieuwe partij"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 3v5h5"/></svg></button></div>
 <div id="ronde" class="pop" role="dialog" aria-modal="true" aria-labelledby="rondetitel" hidden><div class="kaart"><span id="rondetitel" class="sr"></span><div id="winnaar"></div><div id="stand"></div><button id="verder" aria-label="Volgende ronde"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button><button id="thuis" aria-label="Menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button></div></div>
 <script>
@@ -210,11 +216,11 @@ function dierengeluid(wie,partij){
   try{audio();thema.geluid(wie,partij,ac.currentTime+.18)}catch(e){}
 }
 function toon(tekst){
-  [0,1].forEach(i=>{$('p'+i).innerHTML=ico[i]+'<b>'+score[i]+'</b>';$('p'+i).setAttribute('aria-label',namen[i]+': '+score[i]);$('p'+i).classList.toggle('aan',!klaar&&beurt===i)});
+  [0,1].forEach(i=>{$('p'+i).innerHTML=ico[i]+'<b>'+score[i]+'</b>'+(solo&&i?'<svg class="ik robot" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9 17h6"/><circle cx="12" cy="3" r="1"/></svg>':'');$('p'+i).setAttribute('aria-label',namen[i]+': '+score[i]);$('p'+i).classList.toggle('aan',!klaar&&beurt===i)});
   $('status').textContent=tekst||namen[beurt]+' is aan de beurt';
 }
 const vakken=[...Array(9)].map((_,i)=>{
-  const b=document.createElement('button');b.className='vak';b.onclick=()=>zet(i);$('bord').appendChild(b);return b;
+  const b=document.createElement('button');b.className='vak';b.onclick=()=>{if(!solo||beurt===0)zet(i)};$('bord').appendChild(b);return b;
 });
 function nieuw(){
   setTimeout(klok,0);
@@ -328,10 +334,29 @@ function feest(wie){
 $('verder').onclick=()=>{klik();nieuw()};$('thuis').onclick=menu;
 $('wis').onclick=menu;$('weer').onclick=menu;
 $('geluid').onclick=e=>{aan=!aan;const b=e.currentTarget;b.innerHTML=aan?'<svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg>':'<svg class="ik" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';b.setAttribute('aria-label',aan?'Geluid uitzetten':'Geluid aanzetten')};
+let solo=false,cpu;
+function kiesSpelers(s){solo=s;$('een').setAttribute('aria-pressed',s);$('twee').setAttribute('aria-pressed',!s)}
+$('een').onclick=()=>{kiesSpelers(true);klik()};$('twee').onclick=()=>{kiesSpelers(false);klik()};
+// computer (speler 2): pakt een winnende zet, blokkeert soms (gevorderd: altijd)
+function kiesZet(){
+  const vrij=veld.map((v,i)=>v===null?i:null).filter(i=>i!==null);
+  const maakRij=s=>vrij.find(i=>lijnen.some(l=>l.includes(i)&&l.every(j=>j===i||veld[j]===s)));
+  const win=maakRij(1),blok=maakRij(0),los=a=>a[Math.floor(Math.random()*a.length)];
+  if(win!==undefined&&(snel||Math.random()<.8))return win;
+  if(blok!==undefined&&(snel||Math.random()<.5))return blok;
+  if(snel){if(veld[4]===null)return 4;const hoek=vrij.filter(i=>[0,2,6,8].includes(i));if(hoek.length)return los(hoek)}
+  return los(vrij);
+}
+function computer(){
+  if(!solo||klaar||beurt!==1||!$('start').hidden||document.hidden)return;
+  cpu=setTimeout(()=>zet(kiesZet()),800);
+}
 let snel=false,tikker;
-function stopKlok(){clearInterval(tikker);$('klok').hidden=true}
+function stopKlok(){clearTimeout(cpu);clearInterval(tikker);$('klok').hidden=true}
 function klok(){
   stopKlok();
+  computer();
+  if(solo&&beurt===1)return;
   if(!snel||klaar||!$('start').hidden||document.hidden)return;
   const eind=performance.now()+3000;let sec=3;
   const balk=$('klok').querySelector('i'),cijfer=$('klok').querySelector('b');
