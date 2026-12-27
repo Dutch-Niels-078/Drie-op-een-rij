@@ -101,6 +101,10 @@ function game4(){const box=el('<div class="card"></div>');
 const GAMES=[game0,game1,game2,game3,game4];
 
 function header(){const m=S.start?Math.floor((Date.now()-S.start)/60000):0;el(`<div class="top"><span>Ronde ${S.r+1} van 5</span><span>${m} van 45 min</span></div>`)}
+function testbar(){const bar=el('<div class="kid"><b>Testmodus</b><div class="row"></div></div>'),row=bar.lastChild;
+ const add=(label,fn)=>{const b=document.createElement('button');b.className='alt';b.style.flex='1 1 90px';b.textContent=label;b.onclick=fn;row.appendChild(b)};
+ R.forEach((r,i)=>add('Ronde '+(i+1),()=>{S.r=i;go('play')}));add('Finale',()=>go('finale'));add('Stop test',()=>{shots.forEach(u=>URL.revokeObjectURL(u));shots=[];S=fresh();save();render()});
+ if(S.step==='finale')el(`<p class="mute">Testcode: ${S.code.join(' ')}</p>`)}
 function render(){clear();
  if(S.step==='start'){
   el('<h1>De Tijdkluis</h1>');el('<p>Het jaar 2027 zit op slot. Twee teams verdienen samen de code om het te openen. Ongeveer 45 minuten.</p>');
@@ -109,7 +113,8 @@ function render(){clear();
   TEAMS.forEach((name,t)=>{const l=el(`<label class="btn alt"><span></span><input type="file" accept="image/*" multiple></label>`),txt=l.firstChild,show=()=>txt.textContent=photos[t].length?`${name}: ${photos[t].length} foto's klaar`:`${name}: kies foto's`;show();
    l.lastChild.onchange=e=>{photos[t].forEach(u=>URL.revokeObjectURL(u));photos[t]=[...e.target.files].map(f=>URL.createObjectURL(f));show()}});
   el(`<p class="mute">Kies alle foto's van je team in één keer. Ze blijven op deze iPad en verdwijnen als de pagina sluit of herlaadt. Zonder foto's gebruikt ronde 1 plaatjes.</p>`);
-  el('<button id="go">Start het spel</button>');on('go',()=>{S.start=Date.now();S.r=0;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}go('intro')});return}
+  el('<button id="go">Start het spel</button>');on('go',()=>{S.start=Date.now();S.r=0;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}go('intro')});el('<button class="alt" id="te">Test het spel</button>');on('te',()=>{S=fresh();S.test=true;S.start=Date.now();go('play')});return}
+ if(S.test)testbar();
  const r=R[S.r],pos=S.r<5?S.order[S.r]:0;
  if(S.step==='intro'){header();el(`<h2>${r.t}</h2>`);el(`<div class="card"><p>${r.how}</p><p class="mute">Richttijd ${r.min} minuten</p></div>`);el(`<div class="kid"><b>Kleintjesklus</b><br>${r.kid}</div>`);el('<button id="go">Speel de ronde</button>');on('go',()=>go('play'))}
  else if(S.step==='play'){header();el(`<h2>${r.t}</h2>`);GAMES[S.r]();el('<button id="dn">Ronde klaar, verdien het cijfer</button>');on('dn',()=>go('hide'))}
