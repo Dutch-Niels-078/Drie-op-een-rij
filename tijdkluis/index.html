@@ -100,7 +100,7 @@ function game4(){const box=el('<div class="card"></div>');
  input()}
 const GAMES=[game0,game1,game2,game3,game4];
 
-function top(){const m=S.start?Math.floor((Date.now()-S.start)/60000):0;el(`<div class="top"><span>Ronde ${S.r+1} van 5</span><span>${m} van 45 min</span></div>`)}
+function header(){const m=S.start?Math.floor((Date.now()-S.start)/60000):0;el(`<div class="top"><span>Ronde ${S.r+1} van 5</span><span>${m} van 45 min</span></div>`)}
 function render(){clear();
  if(S.step==='start'){
   el('<h1>De Tijdkluis</h1>');el('<p>Het jaar 2027 zit op slot. Twee teams verdienen samen de code om het te openen. Ongeveer 45 minuten.</p>');
@@ -111,10 +111,10 @@ function render(){clear();
   el(`<p class="mute">Kies alle foto's van je team in één keer. Ze blijven op deze iPad en verdwijnen als de pagina sluit of herlaadt. Zonder foto's gebruikt ronde 1 plaatjes.</p>`);
   el('<button id="go">Start het spel</button>');on('go',()=>{S.start=Date.now();S.r=0;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}go('intro')});return}
  const r=R[S.r],pos=S.r<5?S.order[S.r]:0;
- if(S.step==='intro'){top();el(`<h2>${r.t}</h2>`);el(`<div class="card"><p>${r.how}</p><p class="mute">Richttijd ${r.min} minuten</p></div>`);el(`<div class="kid"><b>Kleintjesklus</b><br>${r.kid}</div>`);el('<button id="go">Speel de ronde</button>');on('go',()=>go('play'))}
- else if(S.step==='play'){top();el(`<h2>${r.t}</h2>`);GAMES[S.r]();el('<button id="dn">Ronde klaar, verdien het cijfer</button>');on('dn',()=>go('hide'))}
- else if(S.step==='hide'){top();el(`<h2>Alleen ${TEAMS[S.r%2]} kijkt</h2>`);el('<p>Het andere team doet de ogen dicht.</p>');el('<button id="go">Toon het geheime cijfer</button>');on('go',()=>go('digit'))}
- else if(S.step==='digit'){top();el(`<div class="card"><p class="big">Plek ${pos+1} van de code</p><div class="digit">${S.code[pos]}</div><p>Schrijf plek en cijfer op jullie papier. Niet verklappen.</p></div>`);el('<button id="go">Opgeschreven, verberg</button>');on('go',()=>{if(S.r<4){S.r++;go('intro')}else go('finale')})}
+ if(S.step==='intro'){header();el(`<h2>${r.t}</h2>`);el(`<div class="card"><p>${r.how}</p><p class="mute">Richttijd ${r.min} minuten</p></div>`);el(`<div class="kid"><b>Kleintjesklus</b><br>${r.kid}</div>`);el('<button id="go">Speel de ronde</button>');on('go',()=>go('play'))}
+ else if(S.step==='play'){header();el(`<h2>${r.t}</h2>`);GAMES[S.r]();el('<button id="dn">Ronde klaar, verdien het cijfer</button>');on('dn',()=>go('hide'))}
+ else if(S.step==='hide'){header();el(`<h2>Alleen ${TEAMS[S.r%2]} kijkt</h2>`);el('<p>Het andere team doet de ogen dicht.</p>');el('<button id="go">Toon het geheime cijfer</button>');on('go',()=>go('digit'))}
+ else if(S.step==='digit'){header();el(`<div class="card"><p class="big">Plek ${pos+1} van de code</p><div class="digit">${S.code[pos]}</div><p>Schrijf plek en cijfer op jullie papier. Niet verklappen.</p></div>`);el('<button id="go">Opgeschreven, verberg</button>');on('go',()=>{if(S.r<4){S.r++;go('intro')}else go('finale')})}
  else if(S.step==='finale'){el('<h2>Open de kluis</h2>');el('<p>Leg de papiertjes van beide teams bij elkaar en tik de code in.</p>');
   let typed=[];const sl=el('<div class="slots"></div>'),msg=el('<p class="big" aria-live="polite"></p>'),pad=el('<div class="pad"></div>');
   const draw=()=>sl.innerHTML=[0,1,2,3,4].map(i=>`<b>${typed[i]??''}</b>`).join('');draw();
