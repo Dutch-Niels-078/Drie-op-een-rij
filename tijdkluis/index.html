@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<style>body{margin:0}img{max-width:100%}:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);background:#101a3a}</style>
+<title>De Tijdkluis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* layout: one centred stage, one step per screen */
+:root{--bg:#101a3a;--card:#1b2854;--fg:#f6f3ea;--mute:#aab4d8;--gold:#ffc94d;--coral:#ff7a66;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:19px/1.45 Figtree,system-ui,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(44px,11vw,76px);color:var(--gold)}h2{font-size:clamp(30px,7vw,44px)}
+p{margin:0}.mute{color:var(--mute);font-size:16px}
+.card{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.kid{border:3px dashed var(--coral);border-radius:18px;padding:14px 18px}
+button,.btn{font:800 20px Figtree,system-ui,sans-serif;border:0;border-radius:14px;padding:16px 20px;background:var(--gold);color:var(--bg);cursor:pointer;text-align:center;touch-action:manipulation}
+button.alt,.btn.alt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--mute)}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+.top{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.timer{font:800 64px "Bricolage Grotesque",system-ui;text-align:center;font-variant-numeric:tabular-nums}
+.stage{height:min(46vh,380px);border-radius:18px;overflow:hidden;background:#fff;display:grid;place-items:center}
+.stage>*{transition:transform .7s}.stage img{width:100%;height:100%;object-fit:contain}
+.stage span{font-size:220px;line-height:1}
+.big{font:800 clamp(30px,7vw,46px)/1.15 "Bricolage Grotesque",system-ui;text-align:center}
+.digit{font:800 150px/1 "Bricolage Grotesque",system-ui;color:var(--gold);text-align:center}
+input[type=text]{font:600 20px Figtree,system-ui;padding:14px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.slots{display:flex;gap:8px;justify-content:center}.slots b{flex:0 1 70px;height:84px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:44px;color:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.gal img{width:100%;border-radius:10px}
+@media(prefers-reduced-motion:reduce){.stage>*{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app'),KEY='tijdkluis';
+const rnd=n=>Math.floor(Math.random()*n),shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const fresh=()=>({step:'start',r:0,code:Array.from({length:5},()=>rnd(10)),order:shuffle([0,1,2,3,4]),pred:[],start:0});
+let S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.code)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let photos=[[],[]],shots=[],iv=null,ac=null,lock=null;
+const TEAMS=['Team Vuurpijl','Team Oliebol'];
+const R=[
+{t:'Jaarflits',min:8,how:'Je ziet een plaatje van heel dichtbij. De teams raden om de beurt. Fout? Zoom een stukje uit.',kid:'De jongsten mogen op de zoomknop drukken en als eerste roepen welke kleuren ze zien.'},
+{t:'Geluidenjacht',min:8,how:'Luister goed. Elk team zoekt in huis een voorwerp dat bij het geluid past. Eerste terug én goed uitgelegd wint het geluid.',kid:'De jongsten doen het geluid na en mogen het voorwerp dragen.'},
+{t:'Levende beelden',min:8,how:'Een team kijkt stiekem naar de opdracht en staat stil als standbeeld. Het andere team raadt. Maak daarna een foto.',kid:'De jongsten zijn altijd deel van het standbeeld. Niet stil kunnen staan mag.'},
+{t:'Oliebollenlab',min:7,how:'Bouw met bekers, wc-rollen of kussens de hoogste toren met een "oliebol" (bal of opgerolde sok) bovenop. 3 minuten per poging, twee pogingen.',kid:'De jongsten zijn oliebolkeurmeester en zetten de bal bovenop.'},
+{t:'Voorspellingen 2027',min:8,how:'Iedereen typt stiekem een voorspelling voor 2027. Daarna raden jullie wie wat schreef.',kid:'De jongsten fluisteren hun voorspelling tegen een volwassene, die het typt.'}];
+const SOUNDS=[['klok','Tik tak'],['bel','Deurbel'],['regen','Regen'],['hart','Hartslag'],['vogel','Vogel'],['vuurwerk','Vuurwerk']];
+const POSES=['Met zijn allen vuurwerk kijken','Een volle auto op vakantie','De taart die bijna valt','Een verjaardagsfeest','Zwemmen in de zee','Te laat voor school','Een dierentuin','Sneeuwballengevecht','Iemand krijgt een mooi cadeau','De hond heeft de oliebollen op'];
+const EMO=['🦒','🍍','🚲','🐙','🎸','🚀','🦔','🍩','🐧','⛵','🎡','🦜'];
+
+function tone(f,t,d,type='sine',v=.35){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+function noise(t,d,freq,v,type='lowpass'){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),s=ac.currentTime+t;n.buffer=b;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);n.connect(f).connect(g).connect(ac.destination);n.start(s)}
+function play(k){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ if(k==='klok')for(let i=0;i<8;i++)noise(i*.5,.05,i%2?1800:2800,1,'bandpass');
+ if(k==='bel'){tone(659,0,1.2);tone(523,.6,1.5)}
+ if(k==='regen'){noise(0,4,2500,.25);for(let i=0;i<60;i++)noise(Math.random()*3.5,.03,4000,.4,'highpass')}
+ if(k==='hart')for(let i=0;i<5;i++){tone(70,i*.85,.18,'sine',1);tone(60,i*.85+.22,.18,'sine',.8)}
+ if(k==='vogel')for(let i=0;i<9;i++)tone(2200+rnd(1500),i*.22+(i>4?.6:0),.12);
+ if(k==='vuurwerk')for(let i=0;i<3;i++){const t=i*1.3;for(let j=0;j<12;j++)tone(500+j*120,t+j*.04,.08,'sine',.15);noise(t+.55,.9,700,1)}}
+function ding(){try{play('bel')}catch(e){}}
+
+const el=(h)=>{app.insertAdjacentHTML('beforeend',h);return app.lastElementChild};
+const on=(id,fn)=>{const x=document.getElementById(id);if(x)x.onclick=fn};
+const go=s=>{S.step=s;save();render()};
+function clear(){clearInterval(iv);app.innerHTML='';window.scrollTo(0,0)}
+function countdown(sec){const box=el(`<div class="card"><div class="timer" aria-live="off"></div><button class="alt">Start de klok</button></div>`),d=box.firstChild,b=box.lastChild;let left=sec,end=0;
+ const show=()=>d.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');show();
+ b.onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}clearInterval(iv);end=Date.now()+sec*1000;b.textContent='Opnieuw';iv=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));show();if(!left){clearInterval(iv);ding()}},250)}}
+
+const wipe=()=>{photos.flat().concat(shots).forEach(u=>URL.revokeObjectURL(u));photos=[[],[]];shots=[]};
+function game0(){let i=0,z,list=[];const own=photos.map(p=>shuffle(p));
+ for(let k=0;k<Math.max(own[0].length,own[1].length);k++)[0,1].forEach(t=>{if(own[t][k])list.push({u:own[t][k],guess:TEAMS[1-t]})});
+ if(!list.length)list=shuffle(EMO).slice(0,6).map((e,k)=>({e,guess:TEAMS[k%2]}));
+ const who=el('<div class="big"></div>'),st=el('<div class="stage"></div>');el('<div class="row"><button id="zo">Zoom uit</button><button class="alt" id="nx">Volgende plaatje</button></div>');const c=el('<p class="mute"></p>');
+ const Z=[8,5,3,1.8,1],draw=()=>{const p=list[i];who.textContent=p.guess+' raadt';st.innerHTML=p.u?`<img src="${p.u}" alt="Raadfoto">`:`<span>${p.e}</span>`;const x=st.firstChild;x.style.transition='none';x.style.transformOrigin=`${35+rnd(30)}% ${35+rnd(30)}%`;z=0;x.style.transform=`scale(${Z[0]})`;x.offsetWidth;x.style.transition='';c.textContent=`Plaatje ${i+1} van ${list.length}`};
+ on('zo',()=>{z=Math.min(z+1,4);st.firstChild.style.transform=`scale(${Z[z]})`});on('nx',()=>{i=(i+1)%list.length;draw()});draw()}
+function game1(){const list=shuffle(SOUNDS);let i=0;
+ el('<div class="card"><div class="big" id="sn">Geluid 1</div><div class="row"><button id="pl">Speel geluid</button><button class="alt" id="an">Toon antwoord</button><button class="alt" id="nx">Volgend geluid</button></div><p class="mute">Niets te horen? Zet het volume hoog en stille modus uit.</p></div>');
+ const t=document.getElementById('sn');on('pl',()=>play(list[i][0]));on('an',()=>t.textContent=list[i][1]);on('nx',()=>{i=(i+1)%list.length;t.textContent='Geluid '+(i+1)})}
+function game2(){const list=shuffle(POSES);let i=0;
+ el('<div class="card"><div class="big" id="po">Alleen het uitbeeldende team kijkt</div><div class="row"><button id="sh">Toon opdracht</button><button class="alt" id="hd">Verberg</button></div><label class="btn alt">Maak foto van het standbeeld<input type="file" accept="image/*" capture="environment" id="cam"></label><div class="gal" id="gal"></div></div>');
+ const t=document.getElementById('po'),g=document.getElementById('gal');const gal=()=>g.innerHTML=shots.map(u=>`<img src="${u}" alt="Standbeeld">`).join('');gal();
+ on('sh',()=>t.textContent=list[i%list.length]);on('hd',()=>{t.textContent='Volgende team: kijk straks';i++});
+ document.getElementById('cam').onchange=e=>{const f=e.target.files[0];if(f){shots.push(URL.createObjectURL(f));gal()}}}
+function game3(){countdown(180)}
+function game4(){const box=el('<div class="card"></div>');
+ const input=()=>{box.innerHTML=`<p><b>${S.pred.length} voorspellingen in de kluis.</b> Geef de iPad door.</p><input type="text" id="nm" placeholder="Jouw naam" autocomplete="off"><input type="text" id="tx" placeholder="In 2027 zal..." autocomplete="off"><button id="ad">Stop in de kluis</button><button class="alt" id="gs">Iedereen geweest, raden maar</button>`;
+  on('ad',()=>{const n=document.getElementById('nm').value.trim(),t=document.getElementById('tx').value.trim();if(n&&t){S.pred.push({n,t});save();input()}});on('gs',()=>{if(S.pred.length)guess(shuffle(S.pred),0)})};
+ const guess=(l,i)=>{box.innerHTML='<div class="big" id="q"></div><p class="big" id="who"></p><div class="row"><button id="wh">Wie was het?</button><button class="alt" id="nx">Volgende</button><button class="alt" id="bk">Terug</button></div>';
+  document.getElementById('q').textContent=l[i].t;on('wh',()=>document.getElementById('who').textContent=l[i].n);on('nx',()=>guess(l,(i+1)%l.length));on('bk',input)};
+ input()}
+const GAMES=[game0,game1,game2,game3,game4];
+
+function top(){const m=S.start?Math.floor((Date.now()-S.start)/60000):0;el(`<div class="top"><span>Ronde ${S.r+1} van 5</span><span>${m} van 45 min</span></div>`)}
+function render(){clear();
+ if(S.step==='start'){
+  el('<h1>De Tijdkluis</h1>');el('<p>Het jaar 2027 zit op slot. Twee teams verdienen samen de code om het te openen. Ongeveer 45 minuten.</p>');
+  el(`<div class="card"><p><b>Klaarleggen</b></p><p>Een doos als kluis (sterretjes, iets lekkers), pen en papier per team, bekers of kussens, een bal of sok.</p><p><b>Teams</b></p><p>Het ene gezin is ${TEAMS[0]}, het andere ${TEAMS[1]}.</p></div>`);
+  el('<div class="card"><p><b>Geheime foto\'s</b></p><p>Geef de iPad om de beurt aan elk team. Het andere team kijkt weg en raadt de foto\'s in ronde 1.</p></div>');
+  TEAMS.forEach((name,t)=>{const l=el(`<label class="btn alt"><span></span><input type="file" accept="image/*" multiple></label>`),txt=l.firstChild,show=()=>txt.textContent=photos[t].length?`${name}: ${photos[t].length} foto's klaar`:`${name}: kies foto's`;show();
+   l.lastChild.onchange=e=>{photos[t].forEach(u=>URL.revokeObjectURL(u));photos[t]=[...e.target.files].map(f=>URL.createObjectURL(f));show()}});
+  el(`<p class="mute">Kies alle foto's van je team in één keer. Ze blijven op deze iPad en verdwijnen als de pagina sluit of herlaadt. Zonder foto's gebruikt ronde 1 plaatjes.</p>`);
+  el('<button id="go">Start het spel</button>');on('go',()=>{S.start=Date.now();S.r=0;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}go('intro')});return}
+ const r=R[S.r],pos=S.r<5?S.order[S.r]:0;
+ if(S.step==='intro'){top();el(`<h2>${r.t}</h2>`);el(`<div class="card"><p>${r.how}</p><p class="mute">Richttijd ${r.min} minuten</p></div>`);el(`<div class="kid"><b>Kleintjesklus</b><br>${r.kid}</div>`);el('<button id="go">Speel de ronde</button>');on('go',()=>go('play'))}
+ else if(S.step==='play'){top();el(`<h2>${r.t}</h2>`);GAMES[S.r]();el('<button id="dn">Ronde klaar, verdien het cijfer</button>');on('dn',()=>go('hide'))}
+ else if(S.step==='hide'){top();el(`<h2>Alleen ${TEAMS[S.r%2]} kijkt</h2>`);el('<p>Het andere team doet de ogen dicht.</p>');el('<button id="go">Toon het geheime cijfer</button>');on('go',()=>go('digit'))}
+ else if(S.step==='digit'){top();el(`<div class="card"><p class="big">Plek ${pos+1} van de code</p><div class="digit">${S.code[pos]}</div><p>Schrijf plek en cijfer op jullie papier. Niet verklappen.</p></div>`);el('<button id="go">Opgeschreven, verberg</button>');on('go',()=>{if(S.r<4){S.r++;go('intro')}else go('finale')})}
+ else if(S.step==='finale'){el('<h2>Open de kluis</h2>');el('<p>Leg de papiertjes van beide teams bij elkaar en tik de code in.</p>');
+  let typed=[];const sl=el('<div class="slots"></div>'),msg=el('<p class="big" aria-live="polite"></p>'),pad=el('<div class="pad"></div>');
+  const draw=()=>sl.innerHTML=[0,1,2,3,4].map(i=>`<b>${typed[i]??''}</b>`).join('');draw();
+  [1,2,3,4,5,6,7,8,9,'Wis',0].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className='alt';pad.appendChild(b);b.onclick=()=>{if(k==='Wis')typed=[];else if(typed.length<5)typed.push(k);msg.textContent='';draw();if(typed.length===5){if(typed.join('')===S.code.join('')){ding();go('open')}else{msg.textContent='De kluis blijft dicht. Controleer de volgorde.';typed=[];setTimeout(draw,600)}}}})}
+ else{el('<h1>De kluis is open!</h1>');el('<div class="card"><p class="big">Haal de doos tevoorschijn en proost samen op 2027 🎆</p></div>');
+  if(shots.length)el(`<div class="gal">${shots.map(u=>`<img src="${u}" alt="Standbeeld">`).join('')}</div>`);
+  if(S.pred.length){const c=el('<div class="card"><p><b>Voorspellingen voor 2027. Maak een schermafbeelding voor volgend jaar.</b></p></div>');S.pred.forEach(p=>{const e=document.createElement('p');e.textContent=p.n+': '+p.t;c.appendChild(e)})}}
+ if(S.step==='open'&&(shots.length||photos.flat().length)){el('<button id="wp">Wis alle foto\'s uit het spel</button>');on('wp',()=>{wipe();render()})}
+ if(S.step!=='start'){const b=el('<button class="alt" id="rs">Opnieuw beginnen</button>');let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Zeker weten? Tik nog eens';return}S=fresh();wipe();save();render()}}
+}
+render();
+</script>
+</body>
+</html>
