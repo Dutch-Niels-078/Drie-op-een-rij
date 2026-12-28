@@ -15,7 +15,18 @@ h1,h2,p{margin:0}h1{font-size:44px;line-height:1.05;color:var(--note)}h2{font-si
 .card{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .note{background:var(--note);color:var(--ink);padding:32px 20px;transform:rotate(-1.5deg);text-align:center;font-size:36px;font-weight:800;box-shadow:0 10px 24px #0006;overflow-wrap:anywhere}
 .qr{background:#fff;border-radius:16px;overflow:hidden;max-width:420px;width:100%;margin:auto}.qr svg{display:block;width:100%;height:auto}
-button{font:700 20px inherit;font-family:inherit;border:0;border-radius:14px;padding:16px;background:var(--note);color:var(--ink);touch-action:manipulation;cursor:pointer}
+body{transition:background .4s}
+.note{position:relative;margin:8px 4px;border-radius:3px 3px 28px 3px;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.note::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:24px;margin-left:-45px;background:#fff9;transform:rotate(-3deg)}
+@keyframes pop{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+.who{font-size:44px;font-weight:800;text-align:center;background:#0004;border-radius:20px;padding:20px}
+.face{display:block;font-size:80px;line-height:1.2}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.note{animation:none}.confetti{display:none}}
+button.yes{background:#5fe39a}button.no{background:#ff8a80}
+button:active{transform:scale(.97)}
+button{font:700 22px ui-rounded,-apple-system,system-ui,sans-serif;border:0;border-radius:14px;padding:16px;background:var(--note);color:var(--ink);touch-action:manipulation;cursor:pointer}
 button.alt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--mute)}
 input,textarea{font:inherit;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--fg)}
 label{display:flex;flex-direction:column;gap:4px}
@@ -2348,7 +2359,13 @@ async function wipe(){if(ONLINE)await rpc('wis',{p_spel:code});local=[];store('w
 function el(tag,text,cls,parent){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;(parent||app).appendChild(e);return e}
 function btn(text,fn,cls,parent){const b=el('button',text,cls,parent);b.onclick=fn;return b}
 function field(label,parent,tag='input'){const l=el('label',label,'',parent),i=el(tag,'','',l);i.autocomplete='off';return i}
-const clear=()=>{clearInterval(timer);app.replaceChildren();scrollTo(0,0)};
+const COLORS=['#7a1f4b','#0f5c63','#8a3b12','#274690','#2f6b2a','#5b2a86','#8b1e1e','#4a4e69'],FACES=['🦊','🐼','🦁','🐸','🐙','🦄','🐧','🐨','🦉','🐯','🐰','🐢'];
+const tint=i=>document.body.style.background=i==null?'':COLORS[i%COLORS.length];
+let ac=null;const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+function tones(list){wake();if(!ac)return;list.forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.3,a);g.gain.exponentialRampToValueAtTime(.001,a+.5);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+.5)})}
+function party(){tones([[523,0],[659,.12],[784,.24],[1047,.36]]);for(let i=0;i<80;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=['#ffe566','#5fe39a','#ff8a80','#7cc6ff','#fff'][i%5];c.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2500)}}
+function who(i,line){const d=el('div','','who');el('span',FACES[i%FACES.length],'face',d);el('span',line,'',d)}
+const clear=()=>{tint();clearInterval(timer);app.replaceChildren();scrollTo(0,0)};
 const fail=()=>{clear();el('h2','Geen verbinding met de database');el('p','Controleer internet en de spelcode, en probeer het opnieuw.');btn('Terug',home)};
 
 async function home(){clear();el('h1','Wie ben ik?');el('p','Eindejaarseditie. Nodig: post-its en pennen.');
@@ -2387,7 +2404,7 @@ function setup(){clear();el('h2','Wie spelen er mee?');
  btn('Terug',home,'alt')}
 
 function stick(){clear();const p=G.P[G.stick],w=G.P[(G.stick+1)%G.P.length];
- el('h2',`Post-it voor ${p.n}`);el('p',`Geef de iPad aan ${w.kid?'een volwassene':w.n}. ${p.n} kijkt weg.`);
+ tint(G.stick);who(G.stick,`Post-it voor ${p.n}`);el('p',`Geef de iPad aan ${w.kid?'een volwassene':w.n}. ${p.n} kijkt weg.`);
  const box=el('div');box.style.display='contents';
  btn('Toon het briefje',function(){this.remove();el('div',p.card.tekst,'note',box);el('p','Schrijf dit op een post-it en plak hem op het voorhoofd van '+p.n+'.','',box);
   btn('Geplakt',()=>{G.stick++;store('wbi-game',G);G.stick<G.P.length?stick():turn()},'',box)})}
@@ -2397,8 +2414,8 @@ function turn(){if(G.stick<G.P.length)return stick();clear();
   btn('Nog een ronde',setup);btn('Naar het begin',()=>{G=null;store('wbi-game',G);home()},'alt');return}
  while(G.done.includes(G.P[G.t%G.P.length].n))G.t++;const p=G.P[G.t%G.P.length];
  const next=()=>{G.t++;store('wbi-game',G);turn()};
- el('h2',`${p.n} is aan de beurt`);el('p','Stel vragen die met ja of nee te beantwoorden zijn. Bij ja mag je door.');
- btn('Nee, volgende speler',next);btn('Geraden!',()=>{G.done.push(p.n);next()});
+ const pi=G.P.indexOf(p);tint(pi);who(pi,`${p.n} is aan de beurt`);el('p','Stel een vraag die met ja of nee te beantwoorden is.');
+ btn('Ja, nog een vraag',()=>tones([[880,0]]),'yes');btn('Nee, volgende speler',()=>{tones([[220,0]]);next()},'no');btn('Geraden!',()=>{G.done.push(p.n);next();party()});
  if(p.card.hint)btn('Geef een hint',function(){this.replaceWith(Object.assign(document.createElement('p'),{className:'card',textContent:p.card.hint}))},'alt');
  el('p',`${G.done.length} van ${G.P.length} geraden`,'mute');btn('Stoppen',home,'alt')}
 home();
