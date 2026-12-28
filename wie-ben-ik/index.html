@@ -2411,13 +2411,26 @@ function stick(){clear();const p=G.P[G.stick],w=G.P[(G.stick+1)%G.P.length];
 
 function turn(){if(G.stick<G.P.length)return stick();clear();
  if(G.done.length>=G.P.length-1){el('h1','Klaar!');G.P.forEach(p=>{const r=G.done.indexOf(p.n);el('p',`${r>=0?r+1+'.':'Laatste:'} ${p.n} was: ${p.card.tekst}${p.card.van?' (van '+p.card.van+')':''}`,'card')});
-  btn('Nog een ronde',setup);btn('Naar het begin',()=>{G=null;store('wbi-game',G);home()},'alt');return}
+  btn('Ronde 2: uitbeelden',()=>{wake();U={left:shuffle([...new Set(G.P.map(p=>p.card.tekst))]),score:[0,0],team:0};act()});
+  btn('Nog een ronde',setup,'alt');btn('Naar het begin',()=>{G=null;store('wbi-game',G);home()},'alt');return}
  while(G.done.includes(G.P[G.t%G.P.length].n))G.t++;const p=G.P[G.t%G.P.length];
  const next=()=>{G.t++;store('wbi-game',G);turn()};
  const pi=G.P.indexOf(p);tint(pi);who(pi,`${p.n} is aan de beurt`);el('p','Stel een vraag die met ja of nee te beantwoorden is.');
  btn('Ja, nog een vraag',()=>tones([[880,0]]),'yes');btn('Nee, volgende speler',()=>{tones([[220,0]]);next()},'no');btn('Geraden!',()=>{G.done.push(p.n);next();party()});
  if(p.card.hint)btn('Geef een hint',function(){this.replaceWith(Object.assign(document.createElement('p'),{className:'card',textContent:p.card.hint}))},'alt');
  el('p',`${G.done.length} van ${G.P.length} geraden`,'mute');btn('Stoppen',home,'alt')}
+let U=null;
+const TEAM=['Team Vuurpijl','Team Oliebol'];
+function act(){clear();
+ if(!U.left.length){const [a,b]=U.score;el('h1',a===b?'Gelijkspel!':TEAM[a>b?0:1]+' wint!');el('p',`${TEAM[0]}: ${a}   ·   ${TEAM[1]}: ${b}`,'card');party();btn('Naar het begin',()=>{G=null;U=null;store('wbi-game',G);home()});return}
+ tint(U.team);who(U.team,TEAM[U.team]);el('p','Een speler van dit team pakt de iPad en beeldt uit. Niet praten, geluiden mag. 30 seconden.');
+ el('p',`Nog ${U.left.length} briefjes in de pot`,'mute');btn('Start',turnAct);btn('Stoppen',home,'alt')}
+function turnAct(){wake();clear();tint(U.team);const end=Date.now()+30000,clock=el('div','30','who'),card=el('div','','note');
+ const done=()=>{clearInterval(timer);tones([[440,0],[330,.25]]);U.team=1-U.team;act()};
+ const show=()=>card.textContent=U.left[0];show();
+ btn('Geraden!',()=>{U.left.shift();U.score[U.team]++;party();U.left.length?show():done()},'yes');
+ btn('Pas',()=>{U.left.push(U.left.shift());show()},'no');
+ timer=setInterval(()=>{const l=Math.ceil((end-Date.now())/1000);clock.textContent=Math.max(l,0);if(l<=0)done()},250)}
 home();
 </script>
 </body>
