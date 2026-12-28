@@ -27,6 +27,7 @@ body{transition:background .4s}
 button.yes{background:#5fe39a}button.no{background:#ff8a80}
 button:active{transform:scale(.97)}
 .stack{display:flex;flex-direction:column;gap:10px}.player{display:flex;gap:8px}.player button:first-child{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.themes button{font-size:18px;padding:12px}
 button{font:700 22px ui-rounded,-apple-system,system-ui,sans-serif;border:0;border-radius:14px;padding:16px;background:var(--note);color:var(--ink);touch-action:manipulation;cursor:pointer}
 button.alt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--mute)}
 input,textarea{font:inherit;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--fg)}
@@ -2340,8 +2341,7 @@ var qrcode = function() {
 // Vul deze twee in om briefjes vanaf eigen telefoons te verzamelen (zie supabase.sql)
 const SB_URL='https://oeuwubsflehgfqhwgcha.supabase.co', SB_KEY='sb_publishable_K1Sle3bv64KVDXWLuteIQQ_fMFhydoU';
 const ONLINE=!!(SB_URL&&SB_KEY);
-const EXTRA=['De eerste die om middernacht in slaap viel','Een mislukte oliebol','De buurman met te veel vuurwerk','Een vakantiekoffer die te zwaar was','De wifi die eruit lag','Een verdwenen sok','De file op weg naar vakantie','Sinterklaas','Een goed voornemen dat één dag duurde','De hittegolf','Een verjaardagstaart','De kerstboom die scheef stond'];
-const KIDS=['Een hond','Een poes','Een olifant','Een banaan','Een kerstboom','Een oliebol','Een eendje','Een brandweerauto','Een sneeuwpop','Een aap'];
+const THEMES={oud:{naam:'🎆 Oudejaar',vraag:'Een opvallend persoon, moment of fenomeen van dit jaar.',extra:'De eerste die om middernacht in slaap viel|Een mislukte oliebol|De buurman met te veel vuurwerk|Een vakantiekoffer die te zwaar was|De wifi die eruit lag|Een verdwenen sok|De file op weg naar vakantie|Een goed voornemen dat één dag duurde|De hittegolf|Een vuurpijl die niet afging|De laatste oliebol op de schaal|Een nieuwjaarsduiker'.split('|'),kids:'Een oliebol|Vuurwerk|Een sterretje|Een sneeuwpop|Een appelflap|Een klok|Een ballon|Een feestmuts|Een pinguïn|Een hond'.split('|')},jarig:{naam:'🎂 Verjaardag',vraag:'Een moment, gewoonte of verhaal uit het leven van de jarige.',extra:'De eerste schooldag van de jarige|Het allereerste bijbaantje|Een mislukt kapsel|Het favoriete eten van de jarige|De eerste fiets|Een verjaardagstaart die inzakte|De rijles|Een knuffel van vroeger|Het cadeau dat meteen geruild werd|De eerste vakantie|Te laat op het eigen feestje|Een dansje van de jarige'.split('|'),kids:'Een taart|Een cadeau|Een kaarsje|Een ballon|Een clown|Een lolly|Een slinger|Een poes|Een ijsje|Een feestmuts'.split('|')},vakantie:{naam:'🏖️ Vakantie',vraag:'Een plek, gerecht of blunder van de reis.',extra:'De verkeerde afslag|Een lekke band|De tent die wegwaaide|Een verbrande neus|Het vergeten paspoort|De brutale meeuw|Een onbekend gerecht op de kaart|De snurker in de tent|Een mug om drie uur ’s nachts|De volle koffer die niet dicht wil|Een tolpoortje|De campingdouche'.split('|'),kids:'Een krab|Een zandkasteel|Een ijsje|Een vliegtuig|Een boot|Een tent|Een vis|Een zwemband|De zon|Een schelp'.split('|')},sint:{naam:'🎄 Kerst en Sint',vraag:'Een figuur, gewoonte of familietraditie rond de feestdagen.',extra:'Sinterklaas|De Kerstman|Een Piet die verdwaalt|De kerstboom die scheef staat|Een gedicht dat niet rijmt|Een surprise vol lijm|Het cadeau dat niemand wilde|De aangebrande kalkoen|Kerstverlichting in de knoop|Het gourmetstel|Een lelijke kersttrui|De chocoladeletter'.split('|'),kids:'Een rendier|Een cadeautje|Een schoen|Een wortel|Een pepernoot|Een kerstbal|Een ster|Een sneeuwvlok|Een kaars|Het paard van Sinterklaas'.split('|')},team:{naam:'💼 Teamuitje',vraag:'Een project, uitspraak of fenomeen van het werk.',extra:'De vergadering die een mail had kunnen zijn|De kapotte koffieautomaat|“Je staat op mute”|Een deadline die verschuift|De printer die niet wil|Het project met drie namen|De vrijdagmiddagborrel|Een reply-all|De flexplek die altijd bezet is|“Daar komen we op terug”|De nieuwe collega|Een update op maandagochtend'.split('|'),kids:'Een computer|Een potlood|Een telefoon|Een stoel|Een koekje|Een robot|Een boek|Een schaar|Een lamp|Een brandweerauto'.split('|')},feest:{naam:'💐 Afscheid of bruiloft',vraag:'Een herinnering aan degene(n) om wie het feest draait.',extra:'De eerste ontmoeting|Het aanzoek|De vaste stopzin|De beroemde kookkunsten|Een verhuizing vol dozen|De speech die te lang duurt|De eerste werkdag|Het favoriete liedje|Een klusproject dat nooit af kwam|De dansvloer om twee uur ’s nachts|Het afscheidscadeau|De trouwe koffiemok'.split('|'),kids:'Een bruidstaart|Een ring|Een bloem|Een hartje|Een jurk|Een hoed|Een vlinder|Een cadeau|Een duif|Een ballon'.split('|')}};
 let timer=null;
 const app=document.getElementById('app'),shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -2351,6 +2351,7 @@ let code=load('wbi-code',''),local=load('wbi-notes',[]),G=load('wbi-game',null),
 const guest=new URLSearchParams(location.search).get('code');
 if(guest)code=guest.trim().toLowerCase().slice(0,40);
 else if(ONLINE&&code.length<4){code='feest-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'abcdefghjkmnpqrstuvwxyz23456789'[n%31]).join('');store('wbi-code',code)}
+let thema=new URLSearchParams(location.search).get('thema')||load('wbi-theme','oud');if(!THEMES[thema])thema='oud';const TH=()=>THEMES[thema];
 async function rpc(fn,body){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(SB_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SB_KEY;
  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
 const notes=async()=>ONLINE?await rpc('lees',{p_spel:code}):local;
@@ -2369,23 +2370,24 @@ function who(i,line){const d=el('div','','who');el('span',FACES[i%FACES.length],
 const clear=()=>{tint();clearInterval(timer);app.replaceChildren();scrollTo(0,0)};
 const fail=()=>{clear();el('h2','Geen verbinding met de database');el('p','Controleer internet en de spelcode, en probeer het opnieuw.');btn('Terug',home)};
 
-async function home(){clear();el('h1','Wie ben ik?');el('p','Eindejaarseditie. Nodig: post-its en pennen.');
+async function home(){clear();el('h1','Wie ben ik?');
  if(guest)return write();
  let list;try{list=await notes()}catch(e){return fail()}
- clear();el('h1','Wie ben ik?');el('p',`Eindejaarseditie. ${list.length} briefjes in de pot.`);
+ clear();el('h1','Wie ben ik?');el('p',`${list.length} briefjes in de pot. Nodig: post-its en pennen.`);
+ const themes=el('div','','themes');Object.entries(THEMES).forEach(([k,t])=>{const b=btn(t.naam,()=>{thema=k;store('wbi-theme',k);home()},k===thema?'':'alt',themes);b.setAttribute('aria-pressed',k===thema)});
  if(ONLINE)btn('Meedoen met QR-code',invite);
  btn('Briefje op dit apparaat invoeren',write,ONLINE?'alt':'');btn(G?'Verder met het spel':'Kies spelers',G?turn:setup,'alt');
  if(G)btn('Nieuwe ronde met andere post-its',setup,'alt');
  if(list.length){let sure=false;const w=btn('Wis alle briefjes',async()=>{if(!sure){sure=true;w.textContent='Zeker weten? Tik nog eens';return}try{await wipe()}catch(e){return fail()}home()},'alt')}}
 
 function invite(){clear();el('h2','Scan en doe mee');el('p','Open de camera op je telefoon en richt op de code.');
- const url=location.origin+location.pathname+'?code='+encodeURIComponent(code),q=qrcode(0,'M');q.addData(url);q.make();
+ const url=location.origin+location.pathname+'?code='+encodeURIComponent(code)+'&thema='+thema,q=qrcode(0,'M');q.addData(url);q.make();
  const box=el('div','','qr');box.innerHTML=q.createSvgTag({cellSize:8,margin:32,scalable:true});
  const c=el('p','','card'),tick=async()=>{try{c.textContent=(await notes()).length+' briefjes in de pot'}catch(e){c.textContent='Geen verbinding met de database'}};tick();timer=setInterval(tick,4000);
  el('p','Spelcode: '+code,'mute');btn('Terug',home,'alt');
  btn('Nieuwe spelcode (lege pot)',()=>{code='';store('wbi-code','');location.reload()},'alt')}
 
-function write(msg){clear();el('h2','Jouw briefje');el('p','Een opvallend persoon, moment of fenomeen van dit jaar. Houd het geheim.');
+function write(msg){clear();el('h2','Jouw briefje');el('p',TH().naam,'mute');el('p',TH().vraag+' Houd het geheim.');
  if(typeof msg==='string')el('p',msg,'card');
  const van=field('Jouw naam'),tekst=field('Wie of wat is het?'),hint=field('Hint (mag leeg)');van.maxLength=30;tekst.maxLength=80;hint.maxLength=120;van.value=load('wbi-me','');
  const b=btn('Stop in de pot',async()=>{const n={van:van.value.trim(),tekst:tekst.value.trim(),hint:hint.value.trim()};if(!n.van||!n.tekst){el('p','Vul je naam en het briefje in.','card');return}
@@ -2416,7 +2418,7 @@ async function setup(){clear();el('h2','Wie spelen er mee?');el('p','Tik op een 
   el('p',`Nog ${short} briefje${short===1?'':'s'} van iemand anders nodig.`,'',status);
   btn(`Toch spelen, vul aan met ${short} kant-en-klare`,()=>deal(P),'alt',status)}
  async function deal(P){try{pot=await notes()}catch(e){return fail()}
-  const mixed=shuffle(pot),extra=shuffle(EXTRA),kids=shuffle(KIDS),big=shuffle(P.filter(p=>!p.kid)),got=match(big,mixed);let x=0,k=0;
+  const mixed=shuffle(pot),extra=shuffle(TH().extra),kids=shuffle(TH().kids),big=shuffle(P.filter(p=>!p.kid)),got=match(big,mixed);let x=0,k=0;
   big.forEach((p,i)=>p.card=got[i]||{tekst:extra[x++%extra.length],hint:''});
   P.filter(p=>p.kid).forEach(p=>p.card={tekst:kids[k++%kids.length],hint:''});
   G={P:shuffle(P),stick:0,t:0,done:[]};store('wbi-game',G);stick()}
