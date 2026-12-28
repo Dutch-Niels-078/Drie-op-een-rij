@@ -27,7 +27,7 @@ body{transition:background .4s}
 button.yes{background:#5fe39a}button.no{background:#ff8a80}
 button:active{transform:scale(.97)}
 .stack{display:flex;flex-direction:column;gap:10px}.player{display:flex;gap:8px}.player button:first-child{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
-.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.themes button{font-size:18px;padding:12px}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.themes button{font-size:18px;padding:12px}
 button{font:700 22px ui-rounded,-apple-system,system-ui,sans-serif;border:0;border-radius:14px;padding:16px;background:var(--note);color:var(--ink);touch-action:manipulation;cursor:pointer}
 button.alt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--mute)}
 input,textarea{font:inherit;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--fg)}
@@ -2401,6 +2401,7 @@ function match(players,pot){const owner=[],low=x=>x.toLowerCase();
 
 async function setup(){clear();el('h2','Wie spelen er mee?');el('p','Tik op een naam om die speler aan of uit te zetten.','mute');
  let S=load('wbi-players',{off:[],kid:[],extra:[]}),pot=[];const low=x=>x.toLowerCase(),save=()=>store('wbi-players',S);
+ const own=n=>S.mix==='klaar'?0:S.mix==='mix'?Math.ceil(n/2):n;
  const list=el('div','','stack'),add=field('Iemand toevoegen die geen briefje invoerde'),status=el('div','','stack');
  const addName=()=>{const n=add.value.trim().slice(0,30);if(!n)return;if(!S.extra.some(e=>low(e)===low(n)))S.extra.push(n);S.off=S.off.filter(o=>o!==low(n));add.value='';save();draw()};
  add.onkeydown=e=>{if(e.key==='Enter')addName()};btn('Voeg toe',addName,'alt');app.appendChild(status);btn('Terug',home,'alt');
@@ -2411,15 +2412,18 @@ async function setup(){clear();el('h2','Wie spelen er mee?');el('p','Tik op een 
    const flip=(a)=>{S[a]=S[a].includes(k)?S[a].filter(x=>x!==k):[...S[a],k];save();draw()};
    const b=btn(`${on?'✓ ':''}${n} · ${count} briefje${count===1?'':'s'}`,()=>flip('off'),on?'':'alt',row);b.setAttribute('aria-pressed',on);
    if(on){const c=btn('Jong',()=>flip('kid'),S.kid.includes(k)?'yes':'alt',row);c.setAttribute('aria-pressed',S.kid.includes(k))}});
-  const big=P.filter(p=>!p.kid),got=match(big,pot),have=got.filter(Boolean).length,short=big.length-have;
-  status.replaceChildren();el('p',`${P.length} spelers · ${have} van ${big.length} benodigde briefjes. Jonge spelers krijgen een makkelijk kant-en-klaar briefje.`,'card',status);
+  const big=P.filter(p=>!p.kid),want=own(big.length),have=Math.min(match(big,pot).filter(Boolean).length,want),short=want-have;
+  status.replaceChildren();el('p','Welke briefjes?','',status);
+  const modes=el('div','','themes',status);[['eigen','Eigen'],['mix','Mix'],['klaar','Kant-en-klaar']].forEach(([k,t])=>{const on=(S.mix||'eigen')===k,b=btn(t,()=>{S.mix=k;save();draw()},on?'':'alt',modes);b.setAttribute('aria-pressed',on)});
+  el('p',`${P.length} spelers. Voor de volwassenen en grotere kinderen: ${have} zelfgeschreven en ${big.length-have} kant-en-klaar. Jonge spelers krijgen altijd een kant-en-klaar kinderbriefje.`,'card',status);
   if(P.length<2){el('p','Kies minstens twee spelers.','mute',status);return}
-  if(!short){btn('Verdeel de briefjes',()=>deal(P),'',status);return}
+  if(!short||S.mix==='mix'){btn('Verdeel de briefjes',()=>deal(P),'',status);return}
   el('p',`Nog ${short} briefje${short===1?'':'s'} van iemand anders nodig.`,'',status);
   btn(`Toch spelen, vul aan met ${short} kant-en-klare`,()=>deal(P),'alt',status)}
  async function deal(P){try{pot=await notes()}catch(e){return fail()}
   const mixed=shuffle(pot),extra=shuffle(TH().extra),kids=shuffle(TH().kids),big=shuffle(P.filter(p=>!p.kid)),got=match(big,mixed);let x=0,k=0;
-  big.forEach((p,i)=>p.card=got[i]||{tekst:extra[x++%extra.length],hint:''});
+  const use=new Set(shuffle(big.map((_,i)=>i).filter(i=>got[i])).slice(0,own(big.length)));
+  big.forEach((p,i)=>p.card=use.has(i)?got[i]:{tekst:extra[x++%extra.length],hint:''});
   P.filter(p=>p.kid).forEach(p=>p.card={tekst:kids[k++%kids.length],hint:''});
   G={P:shuffle(P),stick:0,t:0,done:[]};store('wbi-game',G);stick()}
  const refresh=async()=>{try{const n=await notes();if(JSON.stringify(n)===JSON.stringify(pot)&&list.childElementCount)return;pot=n;if(list.isConnected)draw()}catch(e){status.replaceChildren();el('p','Geen verbinding met de database.','card',status)}};
