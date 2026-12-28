@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Wie ben ik? Eindejaarseditie</title>
+<style>
+:root{--bg:#2a1650;--card:#3d2470;--fg:#fff8ec;--mute:#c9b8ee;--note:#ffe566;--ink:#2a1650;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.45 ui-rounded,-apple-system,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1,h2,p{margin:0}h1{font-size:44px;line-height:1.05;color:var(--note)}h2{font-size:30px;line-height:1.15}
+.mute{color:var(--mute);font-size:16px}
+.card{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.note{background:var(--note);color:var(--ink);padding:32px 20px;transform:rotate(-1.5deg);text-align:center;font-size:36px;font-weight:800;box-shadow:0 10px 24px #0006;overflow-wrap:anywhere}
+button{font:700 20px inherit;font-family:inherit;border:0;border-radius:14px;padding:16px;background:var(--note);color:var(--ink);touch-action:manipulation;cursor:pointer}
+button.alt{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--mute)}
+input,textarea{font:inherit;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--fg)}
+label{display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Vul deze twee in om briefjes vanaf eigen telefoons te verzamelen (zie supabase.sql)
+const SB_URL='', SB_KEY='';
+const ONLINE=!!(SB_URL&&SB_KEY);
+const EXTRA=['De eerste die om middernacht in slaap viel','Een mislukte oliebol','De buurman met te veel vuurwerk','Een vakantiekoffer die te zwaar was','De wifi die eruit lag','Een verdwenen sok','De file op weg naar vakantie','Sinterklaas','Een goed voornemen dat één dag duurde','De hittegolf','Een verjaardagstaart','De kerstboom die scheef stond'];
+const KIDS=['Een hond','Een poes','Een olifant','Een banaan','Een kerstboom','Een oliebol','Een eendje','Een brandweerauto','Een sneeuwpop','Een aap'];
+const app=document.getElementById('app'),shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let code=load('wbi-code',''),local=load('wbi-notes',[]),G=load('wbi-game',null),names=load('wbi-names',{big:'',small:''});
+
+async function rpc(fn,body){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(SB_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SB_KEY;
+ const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+const notes=async()=>ONLINE?await rpc('lees',{p_spel:code}):local;
+async function add(n){if(ONLINE)await rpc('voeg_toe',{p_spel:code,p_van:n.van,p_tekst:n.tekst,p_hint:n.hint});else{local.push(n);store('wbi-notes',local)}}
+async function wipe(){if(ONLINE)await rpc('wis',{p_spel:code});local=[];store('wbi-notes',local);G=null;store('wbi-game',G)}
+
+function el(tag,text,cls,parent){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;(parent||app).appendChild(e);return e}
+function btn(text,fn,cls,parent){const b=el('button',text,cls,parent);b.onclick=fn;return b}
+function field(label,parent,tag='input'){const l=el('label',label,'',parent),i=el(tag,'','',l);i.autocomplete='off';return i}
+const clear=()=>{app.replaceChildren();scrollTo(0,0)};
+const fail=()=>{clear();el('h2','Geen verbinding met de database');el('p','Controleer internet en de spelcode, en probeer het opnieuw.');btn('Terug',home)};
+
+async function home(){clear();el('h1','Wie ben ik?');el('p','Eindejaarseditie. Nodig: post-its en pennen.');
+ if(ONLINE){const i=field('Spelcode (spreek samen een geheim woord af)');i.value=code;i.onchange=()=>{code=i.value.trim().toLowerCase();store('wbi-code',code);home()};
+  if(code.length<4){el('p','Vul minimaal 4 tekens in.','mute');return}}
+ let list;try{list=await notes()}catch(e){return fail()}
+ clear();el('h1','Wie ben ik?');el('p',`Eindejaarseditie. ${list.length} briefjes in de pot.`);
+ btn('Briefje invoeren',write);btn(G?'Verder met het spel':'Start het spel',G?turn:setup,'alt');
+ if(G)btn('Nieuwe ronde met andere post-its',setup,'alt');
+ if(ONLINE)btn('Andere spelcode',()=>{code='';store('wbi-code','');home()},'alt');
+ if(list.length){let sure=false;const w=btn('Wis alle briefjes',async()=>{if(!sure){sure=true;w.textContent='Zeker weten? Tik nog eens';return}try{await wipe()}catch(e){return fail()}home()},'alt')}}
+
+function write(msg){clear();el('h2','Jouw briefje');el('p','Een opvallend persoon, moment of fenomeen van dit jaar. Houd het geheim.');
+ if(typeof msg==='string')el('p',msg,'card');
+ const van=field('Jouw naam'),tekst=field('Wie of wat is het?'),hint=field('Hint (mag leeg)');van.maxLength=30;tekst.maxLength=80;hint.maxLength=120;van.value=load('wbi-me','');
+ const b=btn('Stop in de pot',async()=>{const n={van:van.value.trim(),tekst:tekst.value.trim(),hint:hint.value.trim()};if(!n.van||!n.tekst){el('p','Vul je naam en het briefje in.','card');return}
+  b.disabled=true;try{await add(n)}catch(e){b.disabled=false;el('p','Opslaan lukte niet. Probeer nog eens.','card');return}store('wbi-me',n.van);write('Opgeslagen. Voeg er nog een toe of ga terug.')});
+ btn('Terug',home,'alt')}
+
+function setup(){clear();el('h2','Wie spelen er mee?');
+ const big=field('Namen vanaf 7 jaar, gescheiden door komma’s',app,'textarea'),small=field('Jongste spelers (krijgen een makkelijk briefje)',app,'textarea');big.value=names.big;small.value=names.small;
+ el('p','Gebruik dezelfde namen als bij het invoeren, dan krijgt niemand zijn eigen briefje.','mute');
+ btn('Verdeel de briefjes',async()=>{const split=s=>s.split(',').map(x=>x.trim()).filter(Boolean);names={big:big.value,small:small.value};store('wbi-names',names);
+  const P=[...split(big.value).map(n=>({n})),...split(small.value).map(n=>({n,kid:true}))];if(P.length<2){el('p','Vul minstens twee namen in.','card');return}
+  let pot;try{pot=shuffle(await notes())}catch(e){return fail()}
+  const extra=shuffle(EXTRA),kids=shuffle(KIDS);let k=0,x=0;
+  shuffle(P.filter(p=>!p.kid)).forEach(p=>{const i=pot.findIndex(c=>c.van.toLowerCase()!==p.n.toLowerCase());p.card=i>=0?pot.splice(i,1)[0]:{tekst:extra[x++%extra.length],hint:''}});
+  P.filter(p=>p.kid).forEach(p=>p.card={tekst:kids[k++%kids.length],hint:''});
+  G={P:shuffle(P),stick:0,t:0,done:[]};store('wbi-game',G);stick()});
+ btn('Terug',home,'alt')}
+
+function stick(){clear();const p=G.P[G.stick],w=G.P[(G.stick+1)%G.P.length];
+ el('h2',`Post-it voor ${p.n}`);el('p',`Geef de iPad aan ${w.kid?'een volwassene':w.n}. ${p.n} kijkt weg.`);
+ const box=el('div');box.style.display='contents';
+ btn('Toon het briefje',function(){this.remove();el('div',p.card.tekst,'note',box);el('p','Schrijf dit op een post-it en plak hem op het voorhoofd van '+p.n+'.','',box);
+  btn('Geplakt',()=>{G.stick++;store('wbi-game',G);G.stick<G.P.length?stick():turn()},'',box)})}
+
+function turn(){if(G.stick<G.P.length)return stick();clear();
+ if(G.done.length>=G.P.length-1){el('h1','Klaar!');G.P.forEach(p=>{const r=G.done.indexOf(p.n);el('p',`${r>=0?r+1+'.':'Laatste:'} ${p.n} was: ${p.card.tekst}${p.card.van?' (van '+p.card.van+')':''}`,'card')});
+  btn('Nog een ronde',setup);btn('Naar het begin',()=>{G=null;store('wbi-game',G);home()},'alt');return}
+ while(G.done.includes(G.P[G.t%G.P.length].n))G.t++;const p=G.P[G.t%G.P.length];
+ const next=()=>{G.t++;store('wbi-game',G);turn()};
+ el('h2',`${p.n} is aan de beurt`);el('p','Stel vragen die met ja of nee te beantwoorden zijn. Bij ja mag je door.');
+ btn('Nee, volgende speler',next);btn('Geraden!',()=>{G.done.push(p.n);next()});
+ if(p.card.hint)btn('Geef een hint',function(){this.replaceWith(Object.assign(document.createElement('p'),{className:'card',textContent:p.card.hint}))},'alt');
+ el('p',`${G.done.length} van ${G.P.length} geraden`,'mute');btn('Stoppen',home,'alt')}
+home();
+</script>
+</body>
+</html>
