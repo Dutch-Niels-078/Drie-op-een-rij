@@ -34,7 +34,7 @@ input,textarea{font:inherit;width:100%;box-sizing:border-box;padding:14px;border
 label{display:flex;flex-direction:column;gap:4px}
 .p{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:10px 12px}
 .p svg{width:64px;height:64px;flex:none}.p b{flex:1;min-width:0;font-size:24px;overflow-wrap:anywhere}.p em{font-style:normal;color:var(--note)}
-.p.turn{box-shadow:0 0 0 4px var(--note)}.p.done{opacity:.55}.p button{padding:8px 14px;flex:none}
+.p.turn{box-shadow:0 0 0 4px var(--note)}.p.done{opacity:.55}.p button{padding:8px 14px;flex:none}.p{flex-wrap:wrap}
 .pick{display:flex;gap:8px;flex-wrap:wrap}.pick button{padding:4px;width:68px;height:68px;background:transparent;box-shadow:inset 0 0 0 2px #fff3}
 .pick button.on{box-shadow:inset 0 0 0 4px var(--note)}.pick svg{width:100%;height:100%}
 .code{font-size:56px;font-weight:800;letter-spacing:.12em;text-align:center;color:var(--note)}
@@ -2462,18 +2462,23 @@ async function phone(){clear();el('p','Verbinden…');let s;try{s=await state()}
  if(!s.host)return askCode('Deze spelcode bestaat niet. Kijk op het grote scherm.');
  if(THEMES[s.host])thema=s.host;history.replaceState(null,'','?code='+encodeURIComponent(code));
  const id=load('wbi-pid',null);s.players.some(p=>p.id===id)?lobby(id):profile(s)}
-function profile(s,done=lobby,back=phone){clear();el('h2','Wie ben jij?');
- const id=load('wbi-pid',null)||'p'+rand(8),saved=load('wbi-me',null),a=clean(saved?.a||randomLook(0));
- const name=field('Je naam');name.maxLength=20;name.value=saved?.n||'';
+function profile(s,done=lobby,back=phone,kid=null){clear();el('h2',kid?'Avatar voor een kleintje':'Wie ben jij?');
+ const id=kid?kid.id:load('wbi-pid',null)||'p'+rand(8),saved=kid||load('wbi-me',null),a=clean(saved?.a||randomLook(0));
+ const name=field(kid?'Naam':'Je naam');name.maxLength=20;name.value=saved?.n||'';
  const pick=(label,keys,key,draw)=>{el('p',label,'mute');const box=el('div','','pick');const paint=()=>{box.replaceChildren();keys.forEach(([v,t])=>{const b=btn('',()=>{a[key]=v;all()},a[key]===v?'on':'',box);b.innerHTML=face({...a,[key]:v});b.setAttribute('aria-label',t)})};return paint};
  const paints=[pick('Kapsel',[...LOOKS.man,...LOOKS.vrouw],'l'),pick('Huidskleur',SKINS.map((x,i)=>[i,x[0]]),'s'),pick('Haarkleur',HAIRS.map((x,i)=>[i,x[0]]),'h')];
  const all=()=>paints.forEach(p=>p());all();
  const msg=el('div','','stack');
- const join=async pid=>{const n=name.value.trim();store('wbi-pid',pid);store('wbi-me',{n,a});try{await put('~p',pid,n,JSON.stringify(a))}catch(e){return fail(back)}done(pid)};
- btn('Ik doe mee',()=>{msg.replaceChildren();const n=name.value.trim();if(!n||low(n)==='host'){el('p','Vul je naam in.','card',msg);return}
+ const join=async pid=>{const n=name.value.trim();if(!kid){store('wbi-pid',pid);store('wbi-me',{n,a})}try{await put('~p',pid,n,JSON.stringify(a))}catch(e){return fail(back)}done(pid)};
+ btn(kid?'Bewaar':'Ik doe mee',()=>{msg.replaceChildren();const n=name.value.trim();if(!n||low(n)==='host'){el('p','Vul je naam in.','card',msg);return}
   const other=s.players.find(p=>low(p.n)===low(n)&&p.id!==id);if(!other)return join(id);
+  if(kid){el('p',`Er speelt al een ${other.n} mee. Kies een andere naam.`,'card',msg);return}
   el('p',`Er speelt al een ${other.n} mee. Kies een andere naam, of log opnieuw in als jij dat bent.`,'card',msg);btn('Dat ben ik',()=>join(other.id),'alt',msg)});
- if(done!==lobby)btn('Terug',back,'alt')}
+ if(kid||done!==lobby)btn('Terug',back,'alt')}
+
+// kleintjes zonder telefoon: id begint met h
+const newKid=()=>({id:'h'+rand(8),n:'',a:randomLook(1)});
+async function editKid(kid,done,back){try{profile(await state(),done,back,kid)}catch(e){fail(back)}}
 function lobby(me){clear();const box=el('div','','stack');let sent=0;
  const extra=el('div','','stack');el('p','Schrijf een briefje voor de anderen (mag leeg).','mute',extra);
  const tekst=field('Wie of wat?',extra),hint=field('Hint (mag leeg)',extra);tekst.maxLength=80;hint.maxLength=90;const ok=el('p','','mute',extra);
@@ -2482,7 +2487,8 @@ function lobby(me){clear();const box=el('div','','stack');let sent=0;
  live(s=>{if(THEMES[s.host])thema=s.host;if(!s.players.some(p=>p.id===me))return profile(s);
   const playing=s.game&&!s.game.over&&s.game.cards.some(c=>c.id===me);extra.hidden=!!playing;box.replaceChildren();
   if(s.game)board(s,s.game.cards.some(c=>c.id===me)?me:'kijker',box);
-  if(!s.game||s.game.over){el('h2',s.game?'Wachten op de volgende ronde':'Je doet mee!','',box);s.players.forEach(p=>row(p,[p.n+(p.id===me?' (jij)':'')],box))}},phone)}
+  if(!s.game||s.game.over){el('h2',s.game?'Wachten op de volgende ronde':'Je doet mee!','',box);const again=()=>lobby(me);s.players.forEach(p=>{const d=row(p,[p.n+(p.id===me?' (jij)':'')],box);if(p.id[0]==='h')btn('Avatar',()=>editKid(p,again,again),'alt',d)});
+   btn('Kleintje zonder telefoon toevoegen',()=>editKid(newKid(),again,again),'alt',box)}},phone)}
 
 // ---------- groot scherm ----------
 async function host(){clear();el('p','Verbinden…');code=load('wbi-room','');if(code.length<5){code=rand(5);store('wbi-room',code)}
@@ -2512,6 +2518,7 @@ function room(){clear();el('h2','Doe mee met je telefoon');
  paintM();start.disabled=true;
  live(s=>{cur=s;const me=s.players.some(p=>p.id===mine);joinBtn.hidden=me;mineBox.hidden=!me;list.replaceChildren();s.players.forEach(p=>{const d=row(p,[p.n],list);
    if(p.a.k||p.id[0]==='h')btn(p.a.k?'Jong ✓':'Jong',()=>put('~p',p.id,p.n,JSON.stringify({...p.a,k:p.a.k?0:1})),p.a.k?'yes':'alt',d);else btn('Jong',()=>put('~p',p.id,p.n,JSON.stringify({...p.a,k:1})),'alt',d);
+   if(p.id[0]==='h')btn('Avatar',()=>editKid(p,room,room),'alt',d);
    btn('✕',()=>put('~p',p.id,p.n,JSON.stringify({...p.a,x:1})),'alt',d).setAttribute('aria-label','Verwijder '+p.n)});update()},host)}
 async function deal(mode){clear();el('p','Briefjes verdelen…');try{const s=await state();
   const P=shuffle(s.players),big=shuffle(P.filter(p=>!p.a.k)),got=match(big,shuffle(s.pot)),limit=mode==='eigen'?big.length:mode==='mix'?Math.ceil(big.length/2):0;
