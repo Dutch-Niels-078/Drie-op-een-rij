@@ -2462,17 +2462,18 @@ async function phone(){clear();el('p','Verbinden…');let s;try{s=await state()}
  if(!s.host)return askCode('Deze spelcode bestaat niet. Kijk op het grote scherm.');
  if(THEMES[s.host])thema=s.host;history.replaceState(null,'','?code='+encodeURIComponent(code));
  const id=load('wbi-pid',null);s.players.some(p=>p.id===id)?lobby(id):profile(s)}
-function profile(s){clear();el('h2','Wie ben jij?');
+function profile(s,done=lobby,back=phone){clear();el('h2','Wie ben jij?');
  const id=load('wbi-pid',null)||'p'+rand(8),saved=load('wbi-me',null),a=clean(saved?.a||randomLook(0));
  const name=field('Je naam');name.maxLength=20;name.value=saved?.n||'';
  const pick=(label,keys,key,draw)=>{el('p',label,'mute');const box=el('div','','pick');const paint=()=>{box.replaceChildren();keys.forEach(([v,t])=>{const b=btn('',()=>{a[key]=v;all()},a[key]===v?'on':'',box);b.innerHTML=face({...a,[key]:v});b.setAttribute('aria-label',t)})};return paint};
  const paints=[pick('Kapsel',[...LOOKS.man,...LOOKS.vrouw],'l'),pick('Huidskleur',SKINS.map((x,i)=>[i,x[0]]),'s'),pick('Haarkleur',HAIRS.map((x,i)=>[i,x[0]]),'h')];
  const all=()=>paints.forEach(p=>p());all();
  const msg=el('div','','stack');
- const join=async pid=>{const n=name.value.trim();store('wbi-pid',pid);store('wbi-me',{n,a});try{await put('~p',pid,n,JSON.stringify(a))}catch(e){return fail(phone)}lobby(pid)};
+ const join=async pid=>{const n=name.value.trim();store('wbi-pid',pid);store('wbi-me',{n,a});try{await put('~p',pid,n,JSON.stringify(a))}catch(e){return fail(back)}done(pid)};
  btn('Ik doe mee',()=>{msg.replaceChildren();const n=name.value.trim();if(!n||low(n)==='host'){el('p','Vul je naam in.','card',msg);return}
   const other=s.players.find(p=>low(p.n)===low(n)&&p.id!==id);if(!other)return join(id);
-  el('p',`Er speelt al een ${other.n} mee. Kies een andere naam, of log opnieuw in als jij dat bent.`,'card',msg);btn('Dat ben ik',()=>join(other.id),'alt',msg)})}
+  el('p',`Er speelt al een ${other.n} mee. Kies een andere naam, of log opnieuw in als jij dat bent.`,'card',msg);btn('Dat ben ik',()=>join(other.id),'alt',msg)});
+ if(done!==lobby)btn('Terug',back,'alt')}
 function lobby(me){clear();const box=el('div','','stack');let sent=0;
  const extra=el('div','','stack');el('p','Schrijf een briefje voor de anderen (mag leeg).','mute',extra);
  const tekst=field('Wie of wat?',extra),hint=field('Hint (mag leeg)',extra);tekst.maxLength=80;hint.maxLength=90;const ok=el('p','','mute',extra);
@@ -2492,6 +2493,11 @@ function room(){clear();el('h2','Doe mee met je telefoon');
  el('div','','qr').innerHTML=q.createSvgTag({cellSize:8,margin:32,scalable:true});
  el('p','of open de link en typ deze code:','mute');el('div',code,'code');
  const themes=el('div','','themes');const paintT=()=>{themes.replaceChildren();Object.entries(THEMES).forEach(([k,t])=>btn(t.naam,async()=>{thema=k;store('wbi-theme',k);paintT();try{await put('~p','host',k)}catch(e){}},k===thema?'':'alt',themes))};paintT();
+ const self=el('div','','stack'),mine=load('wbi-pid',null);
+ const joinBtn=btn('Ik speel zelf ook mee',async()=>{try{profile(await state(),room,room)}catch(e){fail(host)}},'',self);
+ const mineBox=el('div','','stack',self);mineBox.hidden=true;el('p','Jij speelt mee op dit scherm. Houd het bij je: hier zie je de briefjes van de anderen.','card',mineBox);
+ const tekst=field('Jouw briefje voor de anderen (mag leeg)',mineBox);tekst.maxLength=80;
+ btn('Stop in de pot',async()=>{const t=tekst.value.trim(),p=cur&&cur.players.find(x=>x.id===mine);if(!t||!p)return;try{await put('',p.n,t);tekst.value=''}catch(e){fail(host)}},'alt',mineBox);
  const list=el('div','','stack');
  const kid=field('Speler zonder telefoon (bijv. een kleintje)');kid.maxLength=20;
  btn('Voeg toe',async()=>{const n=kid.value.trim();if(!n)return;kid.value='';try{await put('~p','h'+rand(8),n,JSON.stringify(randomLook(1)))}catch(e){fail(host)}},'alt');
@@ -2504,7 +2510,7 @@ function room(){clear();el('h2','Doe mee met je telefoon');
   status.textContent=`${cur.players.length} spelers · ${cur.pot.length} briefjes in de pot`+(mode==='eigen'&&have<need?` · nog ${need-have} nodig van iemand anders`:'');
   start.disabled=cur.players.length<2||(mode==='eigen'&&have<need)}
  paintM();start.disabled=true;
- live(s=>{cur=s;list.replaceChildren();s.players.forEach(p=>{const d=row(p,[p.n],list);
+ live(s=>{cur=s;const me=s.players.some(p=>p.id===mine);joinBtn.hidden=me;mineBox.hidden=!me;list.replaceChildren();s.players.forEach(p=>{const d=row(p,[p.n],list);
    if(p.a.k||p.id[0]==='h')btn(p.a.k?'Jong ✓':'Jong',()=>put('~p',p.id,p.n,JSON.stringify({...p.a,k:p.a.k?0:1})),p.a.k?'yes':'alt',d);else btn('Jong',()=>put('~p',p.id,p.n,JSON.stringify({...p.a,k:1})),'alt',d);
    btn('✕',()=>put('~p',p.id,p.n,JSON.stringify({...p.a,x:1})),'alt',d).setAttribute('aria-label','Verwijder '+p.n)});update()},host)}
 async function deal(mode){clear();el('p','Briefjes verdelen…');try{const s=await state();
@@ -2514,7 +2520,7 @@ async function deal(mode){clear();el('p','Briefjes verdelen…');try{const s=awa
   const r=Date.now().toString(36);await Promise.all(P.map((p,i)=>put('~g',p.id,card.get(p.id).tekst,`${r}|${i}|${P.length}|${card.get(p.id).hint||''}`.slice(0,120))))}catch(e){return fail(host)}
  play()}
 function play(){clear();const box=el('div','','stack');
- live(s=>{if(!s.game)return;box.replaceChildren();board(s,'',box);
+ live(s=>{if(!s.game)return;box.replaceChildren();const mine=load('wbi-pid',null);board(s,s.game.cards.some(c=>c.id===mine)?mine:'',box);
   if(s.game.over){btn('Ronde 2: uitbeelden',()=>{wake();U={left:shuffle([...new Set(s.game.cards.map(c=>c.card))]),score:[0,0],team:0};act()},'',box);btn('Nieuwe ronde',room,'alt',box)}
   else btn('Stoppen, terug naar de spelers',room,'alt',box)},host)}
 let U=null;
