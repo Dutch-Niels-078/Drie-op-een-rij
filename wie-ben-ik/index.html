@@ -39,6 +39,7 @@ label{display:flex;flex-direction:column;gap:4px}
 .pick button.on{box-shadow:inset 0 0 0 4px var(--note)}.pick svg{width:100%;height:100%}
 .flash{position:fixed;inset:0;pointer-events:none;background:var(--note);opacity:0;animation:flash .5s 3}@keyframes flash{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.flash{display:none}}
+.by{flex-basis:100%;padding-left:76px;color:var(--mute);font-size:16px}
 .code{font-size:56px;font-weight:800;letter-spacing:.12em;text-align:center;color:var(--note)}
 .stack{display:flex;flex-direction:column;gap:10px}
 button:disabled{opacity:.45}
@@ -2455,7 +2456,9 @@ function board(s,me,box){const g=s.game,by=Object.fromEntries(s.players.map(p=>[
   // eigen briefje blijft geheim tot geraden; het grote scherm toont alleen geraden briefjes
   const open=g.over||rank>=0||(me&&!mine);
   const d=row(p,[mine?'Jij':p.n,' aka ',em(open?c.card:'???')],box,(c.id===g.now&&!g.over?'turn ':'')+(rank>=0?'done':''));
-  if(rank>=0)el('span',rank+1+'e','',d)});
+  if(rank>=0)el('span',rank+1+'e','',d);
+  // schrijver pas tonen na het raden
+  if(rank>=0||g.over){const w=s.pot.find(x=>x.tekst===c.card);el('small',w?`briefje van ${w.van}`:'kant-en-klaar briefje','by',d)}});
  if(!g.over&&me&&g.now===me){const c=g.cards.find(x=>x.id===me);if(c&&c.hint)btn('Vraag een hint',function(){this.replaceWith(Object.assign(document.createElement('p'),{className:'card',textContent:c.hint}))},'alt',box)}}
 
 // ---------- start ----------
