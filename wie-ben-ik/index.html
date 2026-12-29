@@ -40,6 +40,7 @@ label{display:flex;flex-direction:column;gap:4px}
 .flash{position:fixed;inset:0;pointer-events:none;background:var(--note);opacity:0;animation:flash .5s 3}@keyframes flash{50%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.flash{display:none}}
 .by{flex-basis:100%;padding-left:76px;color:var(--mute);font-size:16px}
+.poster{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px;display:flex;flex-direction:column;gap:12px;align-items:center}.poster img{width:100%;max-width:540px;border-radius:12px}.poster button{flex:none}
 .code{font-size:56px;font-weight:800;letter-spacing:.12em;text-align:center;color:var(--note)}
 .stack{display:flex;flex-direction:column;gap:10px}
 button:disabled{opacity:.45}
@@ -2408,7 +2409,7 @@ function btn(text,fn,cls,parent){const b=el('button',text,cls,parent);b.onclick=
 function field(label,parent){const l=el('label',label,'',parent),i=el('input','','',l);i.autocomplete='off';return i}
 const COLORS=['#7a1f4b','#0f5c63','#8a3b12','#274690','#2f6b2a','#5b2a86','#8b1e1e','#4a4e69'];
 const tint=i=>document.body.style.background=i==null?'':COLORS[i%COLORS.length];
-const clear=()=>{gen++;clearTimeout(timer);clearInterval(timer);tint();app.replaceChildren();scrollTo(0,0)};
+const clear=()=>{gen++;document.querySelector('.poster')?.remove();clearTimeout(timer);clearInterval(timer);tint();app.replaceChildren();scrollTo(0,0)};
 const fail=back=>{clear();el('h2','Geen verbinding met de database');el('p','Controleer internet. Blijft dit, voer dan supabase.sql uit in Supabase.');btn('Opnieuw proberen',back||home)};
 let ac=null;const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
 function tones(list){wake();if(!ac)return;list.forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.3,a);g.gain.exponentialRampToValueAtTime(.001,a+.5);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+.5)})}
@@ -2442,6 +2443,18 @@ document.addEventListener('pointerdown',wake);
 let alerted='';
 function alertTurn(key){if(alerted===key)return;alerted=key;tones([[784,0],[1047,.15],[784,.3],[1047,.45]]);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
  const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1600)}
+// eindplaatje: alle avatars met hun briefje als één afbeelding
+async function poster(s){const g=s.game,W=1080,H=260+g.cards.length*190,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#2a1650';x.fillRect(0,0,W,H);x.fillStyle='#ffe566';x.font='800 76px system-ui,sans-serif';x.fillText('Wie ben ik?',50,120);
+ x.fillStyle='#c9b8ee';x.font='36px system-ui,sans-serif';x.fillText(TH().naam+' · '+new Date().toLocaleDateString('nl-NL'),50,185);
+ const fit=(t,max)=>{if(x.measureText(t).width<=max)return t;while(t.length&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
+ for(let n=0;n<g.cards.length;n++){const card=g.cards[n],p=s.players.find(q=>q.id===card.id)||{n:'Speler',a:clean({}),i:0},y=230+n*190;
+  x.fillStyle='#3d2470';x.fillRect(40,y,W-80,170);
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(face(p.a,p.i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" '));
+  await img.decode();x.drawImage(img,60,y+10,150,150);
+  const rank=g.done.indexOf(card.id);x.fillStyle='#fff8ec';x.font='700 48px system-ui,sans-serif';x.fillText(fit(p.n+(rank>=0?' · '+(rank+1)+'e':''),760),240,y+70);
+  x.fillStyle='#ffe566';x.font='800 48px system-ui,sans-serif';x.fillText(fit(card.card,760),240,y+135)}
+ const o=el('div','','poster',document.body);el('p','Houd de afbeelding ingedrukt om haar te bewaren.','',o);const im=el('img','','',o);im.src=c.toDataURL('image/png');im.alt='Eindplaatje met alle spelers en hun briefjes';btn('Sluiten',()=>o.remove(),'',o)}
 // gedeeld spelscherm; me = eigen speler-id, leeg op het grote scherm
 let seen=null;
 function board(s,me,box){const g=s.game,by=Object.fromEntries(s.players.map(p=>[p.id,p]));
@@ -2452,6 +2465,7 @@ function board(s,me,box){const g=s.game,by=Object.fromEntries(s.players.map(p=>[
  if(!g.over){el('p',g.now===me?'Stel ja/nee-vragen. De anderen drukken op de knop.':'Antwoord met ja of nee. Bij nee gaat de beurt door.','',box);
   if(g.now!==me){const send=async t=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);try{await put('~e',me||'host',t,g.r+'|'+g.turn)}catch(e){box.querySelectorAll('button').forEach(b=>b.disabled=false)}};
    btn('Nee, volgende speler',()=>{tones([[220,0]]);send('n')},'no',box);btn('Geraden!',()=>{wake();send('g')},'yes',box)}}
+ if(g.over)btn('Maak het eindplaatje',()=>poster(s),'',box);
  g.cards.forEach(c=>{const p=who(c.id),rank=g.done.indexOf(c.id),mine=c.id===me;
   // eigen briefje blijft geheim tot geraden; het grote scherm toont alleen geraden briefjes
   const open=g.over||rank>=0||(me&&!mine);
