@@ -37,6 +37,8 @@ label{display:flex;flex-direction:column;gap:4px}
 .p.turn{box-shadow:0 0 0 4px var(--note)}.p.done{opacity:.55}.p button{padding:8px 14px;flex:none}.p{flex-wrap:wrap}
 .pick{display:flex;gap:8px;flex-wrap:wrap}.pick button{padding:4px;width:68px;height:68px;background:transparent;box-shadow:inset 0 0 0 2px #fff3}
 .pick button.on{box-shadow:inset 0 0 0 4px var(--note)}.pick svg{width:100%;height:100%}
+.flash{position:fixed;inset:0;pointer-events:none;background:var(--note);opacity:0;animation:flash .5s 3}@keyframes flash{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.flash{display:none}}
 .code{font-size:56px;font-weight:800;letter-spacing:.12em;text-align:center;color:var(--note)}
 .stack{display:flex;flex-direction:column;gap:10px}
 button:disabled{opacity:.45}
@@ -2434,12 +2436,17 @@ async function state(){const [pot,P,G,E]=await Promise.all(['','~p','~g','~e'].m
 function live(draw,back){const mine=gen;let last='';const tick=async()=>{let s;try{s=await state()}catch(e){if(mine===gen&&!last)return fail(back)}
   if(mine!==gen)return;if(s){const j=JSON.stringify(s);if(j!==last){last=j;draw(s)}}timer=setTimeout(tick,2000)};tick()}
 
+// seintje als jij aan de beurt bent; geluid mag pas na een eerste tik
+document.addEventListener('pointerdown',wake);
+let alerted='';
+function alertTurn(key){if(alerted===key)return;alerted=key;tones([[784,0],[1047,.15],[784,.3],[1047,.45]]);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+ const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),1600)}
 // gedeeld spelscherm; me = eigen speler-id, leeg op het grote scherm
 let seen=null;
 function board(s,me,box){const g=s.game,by=Object.fromEntries(s.players.map(p=>[p.id,p]));
  const who=id=>by[id]||{n:'Speler',a:clean({}),i:0};
  if(seen&&seen.r===g.r&&g.done.length>seen.n)party();seen={r:g.r,n:g.done.length};
- const cur=who(g.now);tint(g.over?null:cur.i);
+ const cur=who(g.now);tint(g.over?null:cur.i);if(!g.over&&g.now===me)alertTurn(g.r+'|'+g.turn);
  el('h2',g.over?'Iedereen is ontmaskerd!':g.now===me?'Jij bent aan de beurt!':`${cur.n} is aan de beurt`,'',box);
  if(!g.over){el('p',g.now===me?'Stel ja/nee-vragen. De anderen drukken op de knop.':'Antwoord met ja of nee. Bij nee gaat de beurt door.','',box);
   if(g.now!==me){const send=async t=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);try{await put('~e',me||'host',t,g.r+'|'+g.turn)}catch(e){box.querySelectorAll('button').forEach(b=>b.disabled=false)}};
